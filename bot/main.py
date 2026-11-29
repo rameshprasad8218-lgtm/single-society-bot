@@ -4,7 +4,7 @@ Usage: python -m bot.main [--slot 1030] [--series cricket] [--no-publish]
 """
 import argparse, csv, datetime as dt, json, os, subprocess, sys
 from pathlib import Path
-from .config import SERIES, SLOTS
+from .config import MAX_ITEMS_TO_AI, SERIES, SLOTS
 from .fetch import fetch
 from .write import write
 from .render import render
@@ -81,6 +81,8 @@ def main():
     if not items:
         print("No fresh news for", series_key); return
     data, item = write(name, items, state["recent"])
+    if not data and len(items) > MAX_ITEMS_TO_AI:  # morning slots were lost to "nothing suitable": try next batch once
+        data, item = write(name, items[MAX_ITEMS_TO_AI:], state["recent"])
     if not data:
         print("AI skipped: nothing suitable"); return
     if roman_dup(data):
