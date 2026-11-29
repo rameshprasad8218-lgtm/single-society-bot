@@ -55,6 +55,7 @@ body{width:1080px;height:1350px;font-family:'Poppins',sans-serif;overflow:hidden
 .serious .st:first-child{background:#fff;color:#111}.serious .st:first-child .t{color:#333}
 .serious .b1{background:#1d1d1d;color:#fff;border-color:#444}
 /* no chat bubbles (serious posts): move the block down so the bottom third is not empty */
+.nostats .tag{top:200px}.nostats .head{top:290px}.nostats .icon{top:240px}.nostats .sub{top:700px}.nostats .chat{top:800px!important}
 .calm .tag{top:290px}.calm .head{top:370px}.calm .icon{top:310px}.calm .sub{top:775px}.calm .stats{top:865px}.calm .chat{top:1055px!important}
 """
 
@@ -78,6 +79,8 @@ def build_html(d):
     icon = ICONS.get(d.get("icon"), ICONS["alert"])
     chat_top = 850 if not serious else 870
     calm = "" if (not serious and d.get("chat")) else " calm"
+    if not stats:
+        calm += " nostats"
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head>
 <body class="{'serious' if serious else 'fun'}{calm}" style="{theme}">
 <div class="dots"></div>

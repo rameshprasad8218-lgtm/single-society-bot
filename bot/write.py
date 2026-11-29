@@ -25,7 +25,7 @@ KADE NIYAM:
 5. Agar koi bhi khabar inme fit na ho to {{"skip": true}} do.
 6. SAARA text (line1, line2, line3, sub, stats, chat, asar) sirf Roman Hinglish (English letters) mein likho. Devanagari ya Gurmukhi/Punjabi akshar kabhi nahi, aur ek line mein do script mix mat karo.
 7. Wahi film/insaan/ghatna dobara mat chuno jo pichhli posts mein aa chuki hai (naam ya topic same ho to alag khabar lo).
-8. Stats mein sirf asli number/tareekh jo text mein hai ("9ve din" jaisa filler ya "Kiya naya record" jaisa khaali matlab nahi). Number na ho to sirf 2 stats do.
+8. Stats mein sirf asli number/tareekh jo text mein hai ("9ve din" jaisa filler ya "Kiya naya record" jaisa khaali matlab nahi). Number na ho to stats khaali [] chhodo. Ek khabar mein dusri khabar ka number ya aarop kabhi mat jodo.
 9. Caption ka aakhri sawaal aisa ho ki log share/save karein ya dost ko tag karein. CTA har baar alag likho (sirf "tag karo" baar-baar nahi): "Save kar lo, baad mein kaam aayega", "Story pe share karo", "Comment mein batao: aapki ray?", ya "Dost ko tag karo jo...". Paisa/exam/job posts par "Save kar lo" best hai (saves reach badhate hain).
 
 Sirf yeh JSON do:
@@ -38,7 +38,7 @@ Sirf yeh JSON do:
  "line2": "<sabse bada punch, CAPS, max 12 akshar>",
  "line3": "<headline ka ant, CAPS, max 18 akshar>",
  "sub": "<ek line mein asli khabar, max 60 akshar>",
- "stats": [{{"n": "<number ya chhota fact, max 7 akshar>", "t": "<matlab, max 22 akshar>"}}],  // 2 se 4, sirf text mein diye facts
+ "stats": [{{"n": "<number ya chhota fact, max 7 akshar>", "t": "<matlab, max 22 akshar>"}}],  // 0 se 4, sirf text mein diye facts
  "chat": [{{"who": "<BETA/MUMMY/STUDENT/BOSS etc>", "say": "<max 48 akshar>"}}, {{"who": "...", "say": "..."}}],
  "asar_label": "TUMPE ASAR",
  "asar": "<aam aadmi par asar ya funny takeaway, max 52 akshar>",
@@ -67,6 +67,16 @@ def pick_item(data, items):
         ((difflib.SequenceMatcher(None, want, it["title"].lower(), autojunk=False).ratio(), it) for it in items),
         key=lambda x: x[0])
     return item if score >= 0.6 else None
+
+
+def supported(value, source):
+    """True if every number in a stat tile also appears in the picked news text (blocks invented "10s")."""
+    norm = lambda t: str(t or "").translate(str.maketrans("०१२३४५६७८९", "0123456789")).replace(",", "")
+    num = r"\d+(?:\.\d+)?"
+    have = set(re.findall(num, norm(source)))
+    # "40,000" is fine when the headline says "40 हजार" (same for lakh / crore zeros)
+    return all(n in have or any(n.endswith(z) and n[:-len(z)] in have for z in ("000", "00000", "0000000"))
+               for n in re.findall(num, norm(value)))
 
 
 def write(series_name, items, recent_titles):
@@ -120,7 +130,8 @@ def write(series_name, items, recent_titles):
     for k in ("line1", "line2", "line3"):  # fix mixed-case glitches like "HAari"
         if isinstance(data.get(k), str) and any(c.islower() for c in data[k]) and any(c.isupper() for c in data[k][1:]):
             data[k] = data[k].upper()
-    data["stats"] = (data.get("stats") or [])[:4]
+    news = f"{item['title']} {item['summary']}"
+    data["stats"] = [s for s in (data.get("stats") or []) if isinstance(s, dict) and supported(s.get("n"), news)][:4]
     fixed = []  # chat bubbles must have a "say" text (model sometimes uses "study"/"text" -> empty bubble)
     for c in (data.get("chat") or []):
         if isinstance(c, dict):

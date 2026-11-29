@@ -22,11 +22,16 @@ def fetch(feed_keys, seen):
             if not title or key in titles or e.get("link") in seen or key in seen:
                 continue
             titles.add(key)
+            summary = clean(e.get("summary"))
+            # Google News "summary" is a cluster of OTHER headlines; the AI mixed their numbers/claims into one
+            # poster (29 Nov: "68000 sona sasta", "150 Cr offer ka aarop"). Keep only the picked headline.
+            if summary.startswith(title[:30]):
+                summary = ""
             items.append({
                 "title": title,
                 "source": src,
                 "link": e.get("link", ""),
                 "published": e.get("published", ""),
-                "summary": clean(e.get("summary"))[:300],
+                "summary": summary[:300],
             })
     return items
