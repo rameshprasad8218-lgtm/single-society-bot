@@ -26,6 +26,7 @@ KADE NIYAM:
 6. SAARA text (line1, line2, line3, sub, stats, chat, asar) sirf Roman Hinglish (English letters) mein likho. Devanagari ya Gurmukhi/Punjabi akshar kabhi nahi, aur ek line mein do script mix mat karo.
 7. Wahi film/insaan/ghatna dobara mat chuno jo pichhli posts mein aa chuki hai (naam ya topic same ho to alag khabar lo).
 8. Stats mein sirf asli number/tareekh jo text mein hai ("9ve din" jaisa filler ya "Kiya naya record" jaisa khaali matlab nahi). Number na ho to stats khaali [] chhodo. Ek khabar mein dusri khabar ka number ya aarop kabhi mat jodo.
+8b. chat, asar aur caption mein bhi koi aisa number ya fact mat likho jo text mein nahi (jaise ball ka wajan, speed, record). Chot/beemari (concussion, sar dard) par joke nahi. Headline ki spelling check karo ("GUSSA", "GUFFA" nahi). Headline ka teeno hissa milkar ek saaf, sahi matlab wala vakya bane. Caption mein sirf EK CTA.
 9. Caption ka aakhri sawaal aisa ho ki log share/save karein ya dost ko tag karein. CTA har baar alag likho (sirf "tag karo" baar-baar nahi): "Save kar lo, baad mein kaam aayega", "Story pe share karo", "Comment mein batao: aapki ray?", ya "Dost ko tag karo jo...". Paisa/exam/job posts par "Save kar lo" best hai (saves reach badhate hain).
 
 Sirf yeh JSON do:
@@ -79,6 +80,20 @@ def supported(value, source):
                for n in re.findall(num, norm(value)))
 
 
+def invented(text, news):
+    """True if the text has a number the news does not (30 Nov: "170 gram", "150 kmph" in chat/caption).
+    Names like T20 / G20 are not counted."""
+    return not supported(re.sub(r"\b[A-Za-z]+-?\d+\b", "", str(text or "")), news)
+
+
+def parse_reply(text):
+    """first JSON object in the reply (30 Nov 18:44: broken JSON crashed the whole slot)"""
+    data = json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
+    if not isinstance(data, dict):
+        raise ValueError("reply is not a JSON object")
+    return data
+
+
 def write(series_name, items, recent_titles):
     key = os.environ["GEMINI_API_KEY"]
     items = items[:MAX_ITEMS_TO_AI]
@@ -95,7 +110,7 @@ def write(series_name, items, recent_titles):
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"},
     }
-    text, last_err = None, None
+    data, last_err = None, None
     for model in [GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         for attempt in range(2):
@@ -104,17 +119,16 @@ def write(series_name, items, recent_titles):
                 if r.status_code in (404, 400):
                     last_err = f"{model}: {r.status_code} {r.text[:200]}"; break
                 r.raise_for_status()
-                text = r.json()["candidates"][0]["content"]["parts"][-1]["text"]
+                data = parse_reply(r.json()["candidates"][0]["content"]["parts"][-1]["text"])
                 print("AI model used:", model)
                 break
             except Exception as e:
                 last_err = f"{model}: {e}"
                 time.sleep(10)
-        if text:
+        if data is not None:
             break
-    if not text:
+    if data is None:
         raise RuntimeError(f"Gemini failed: {last_err}")
-    data = json.loads(text)
     if data.get("skip"):
         return None, None
     blob = json.dumps({k: data.get(k) for k in ("line1", "line2", "line3", "sub", "stats", "chat", "asar")}, ensure_ascii=False)
@@ -139,11 +153,16 @@ def write(series_name, items, recent_titles):
             if say:
                 fixed.append({"who": c.get("who") or "FRIEND", "say": str(say)})
     data["chat"] = fixed[:2]
+    if any(invented(c["say"], news) for c in data["chat"]):
+        data["chat"] = []
+    if invented(data.get("asar"), news):
+        data["asar"] = ""
     tags = [t if t.startswith("#") else "#" + t for t in data.get("hashtags", [])][:5]
     if PAGE_HASHTAG not in tags:
         tags = tags[:4] + [PAGE_HASHTAG]
     data["hashtags"] = tags
     # model sometimes writes hashtags inside the caption too, and main.py appends them again (10 tags): drop those
     data["caption"] = re.sub(r"[ \t]*(?<!\w)#\w+", "", str(data.get("caption") or "")).strip()
+    data["caption"] = "\n".join(l for l in data["caption"].split("\n") if not invented(l, news)).strip() or str(data.get("sub") or "")
     data["source_text"] = f"Source: {item['source'] or 'Google News'}"
     return data, item
