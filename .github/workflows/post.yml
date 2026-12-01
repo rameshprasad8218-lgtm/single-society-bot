@@ -2,10 +2,10 @@ name: Single Society poster
 
 on:
   schedule:
-    # every hour from 8:00 AM to 9:00 PM IST (14 posts/day), written in UTC
-    - cron: "30 2-15 * * *"
-    # backup run 30 min earlier: GitHub drops/delays scheduled runs (only 6 of 14 ran on 16 Nov); slot dedupe in main.py keeps max 14/day
-    - cron: "5 3-15 * * *"
+    # 14 hourly slots, 8 AM - 9 PM IST (written in UTC). GitHub drops many scheduled runs (only 2 fired on 1 Dec),
+    # so try 4 times an hour; slot dedupe in main.py keeps max 14 posts/day.
+    - cron: "37,52 2 * * *"
+    - cron: "7,23,37,52 3-15 * * *"
   workflow_dispatch:
     inputs:
       series:
@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }  # latest slot state, so a queued run never repeats a slot
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium

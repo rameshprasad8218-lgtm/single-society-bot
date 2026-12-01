@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--slot"); ap.add_argument("--series"); ap.add_argument("--no-publish", action="store_true")
     a = ap.parse_args()
     now = dt.datetime.now(IST)
+    if now.hour < 8 and not (a.slot or a.series):
+        print("Before 8 AM IST (late run from last night): skipping"); return
     slot = a.slot or nearest_slot(now)
     rot = SLOTS[slot]
     series_key = a.series or rot[now.timetuple().tm_yday % len(rot)]
