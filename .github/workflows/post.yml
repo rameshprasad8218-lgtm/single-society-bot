@@ -3,9 +3,9 @@ name: Single Society poster
 on:
   schedule:
     # 14 hourly slots, 8 AM - 9 PM IST (written in UTC). GitHub drops many scheduled runs (only 2 fired on 1 Dec),
-    # so try 4 times an hour; slot dedupe in main.py keeps max 14 posts/day.
-    - cron: "37,52 2 * * *"
-    - cron: "7,23,37,52 3-15 * * *"
+    # so try 5 times an hour at off-peak minutes (none fired 1 Dec after 10:30 IST or on 2 Dec); slot dedupe in main.py keeps max 14 posts/day.
+    - cron: "27,43,58 2 * * *"
+    - cron: "3,14,26,41,53 3-15 * * *"
   workflow_dispatch:
     inputs:
       series:
