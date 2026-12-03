@@ -44,6 +44,15 @@ Iske baad bot apne aap roz chalega.
 ## Agar Instagram token nahi daala
 Bot phir bhi har slot pe poster + caption (`posters/<date>/*.png` aur `.txt`) bana dega. Tum wahan se download karke khud post kar sakte ho.
 
+## Agar posters apne aap banna band ho jayein
+1. Repo ke **Actions** tab mein koi warning/banner ho to padho.
+2. **Single Society poster** workflow → `...` menu → **Disable workflow**, phir **Enable workflow** (schedule dobara register hota hai).
+3. Phir bhi na chale to free external timer (cron-job.org) se har ghante (8 AM - 9 PM IST) ye call karo:
+   - `POST https://api.github.com/repos/rameshprasad8218-lgtm/single-society-bot/actions/workflows/post.yml/dispatches`
+   - Headers: `Authorization: Bearer <fine-grained token: sirf yahi repo, Actions = Read and write>`, `Accept: application/vnd.github+json`
+   - Body: `{"ref":"main"}`
+   - Token sirf cron-job.org mein daalo, chat ya repo mein kabhi nahi. Slot dedupe ki wajah se din mein max 14 posts hi banenge.
+
 ## Badlav kaise karein
 - Time / series: `bot/config.py` → `SLOTS`, `SERIES`
 - Writing ka style aur niyam: `bot/write.py` → `PROMPT`
