@@ -80,6 +80,11 @@ def main():
         print("Slot", slot, "already posted today"); return
     items = fetch(feeds, set(state["seen"]))
     items = [i for i in items if not same_story(i["title"], state["recent"])]
+    if not items and series_key != "trending":  # 4 Dec 19:21: bollywood had nothing fresh and the whole run was wasted
+        print("No fresh news for", series_key, "- using trending instead")
+        series_key = "trending"
+        name, tag, feeds = SERIES[series_key]
+        items = [i for i in fetch(feeds, set(state["seen"])) if not same_story(i["title"], state["recent"])]
     if not items:
         print("No fresh news for", series_key); return
     data, item = write(name, items, state["recent"])

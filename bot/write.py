@@ -59,6 +59,9 @@ RELIGION = re.compile(
     r"dharm parishad|dharmik vivad)\b|मंदिर|मस्जिद|दरगाह|गुरुद्वारा|नमाज|हिंदू|हिन्दू|मुस्लिम", re.I)
 
 
+FIR_AS_PHIR = re.compile(r"\bfir\b(?=\s+(?:se\b|meh[ae]?ng|mehng|mahang|sast|hui\s+meh|badh))", re.I)
+
+
 def pick_item(data, items):
     """the model sometimes returns a wrong "pick" index (poster about one story, source/link of another):
     trust the copied title over the index; return None if nothing matches."""
@@ -145,6 +148,9 @@ def write(series_name, items, recent_titles):
     for k in ("line1", "line2", "line3"):  # fix mixed-case glitches like "HAari"
         if isinstance(data.get(k), str) and any(c.islower() for c in data[k]) and any(c.isupper() for c in data[k][1:]):
             data[k] = data[k].upper()
+    for k in ("line1", "line2", "line3", "sub", "asar", "caption"):  # "phir" (again) spelled "FIR" reads as a police case
+        if isinstance(data.get(k), str):
+            data[k] = FIR_AS_PHIR.sub(lambda m: "PHIR" if m.group().isupper() else "Phir" if m.group()[0].isupper() else "phir", data[k])
     news = f"{item['title']} {item['summary']}"
     data["stats"] = [s for s in (data.get("stats") or []) if isinstance(s, dict) and supported(s.get("n"), news)][:4]
     fixed = []  # chat bubbles must have a "say" text (model sometimes uses "study"/"text" -> empty bubble)
