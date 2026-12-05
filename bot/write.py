@@ -20,6 +20,7 @@ KADE NIYAM:
 3f. Health-scare khabar (cancer, zehar, "jaanch mein fail" etc.) mein jokes/chat nahi, serious=true rakho, sirf source ke confirmed fact likho; "2 BAAR" jaise number tabhi jab source mein ho, warna stat badlo.
 3h. Do mashhoor logon ke rishte, jhagde ya dosti wali khabar mein chat/asar mein un par koi tana ya joke nahi (jaise "purani baatein bhool gaye", "sorry bolne ka time"). Joke sirf aam aadmi ki situation par; warna chat khaali chhodo. "Paas" students ke liye "safal" likho, "kulpati" jaisa galat shabd kabhi nahi.
 3b. Serious post (maut/hadsa/aatank): caption mein "like banta hai", emoji-bhari hype ya engagement-bait nahi; sirf shant, izzat wali line. Masjid/mandir/church jaisi dharmik jagah ka naam mat likho. Har shabd ki spelling dobara check karo (jaise "lashkar", "masjid").
+3j. Anumaan ko ho chuka fact mat banao: news mein "tootenge", "ho sakta hai", "ummeed", "taiyari" likha ho to headline/sub/caption mein bhi "tod sakti hai", "ho sakta hai" likho, "tod diye" ya "ho gaya" nahi.
 4. Politics mein kisi party ka paksh mat lo.
 4b. Dharm se judi vivad wali khabar (mandir, masjid, church, dargah, deepam, namaz, Hindu-Muslim) bilkul mat chuno, rajneeti slot mein bhi nahi.
 3g. Rape/gangrape/yaun hinsa, mahilaon ya bachchon par aparaadh wali khabar par poster BILKUL mat banao (skip karo), chahe serious=true hi kyun na ho. "FIR" ka matlab police case hai, "phir" nahi: headline mein "FIR HUI MEHENGI" jaisa ulta-seedha shabd-khel mat karo.
