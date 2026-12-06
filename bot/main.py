@@ -69,13 +69,19 @@ def main():
     if now.hour < 8 and not (a.slot or a.series):
         print("Before 8 AM IST (late run from last night): skipping"); return
     slot = a.slot or nearest_slot(now)
-    rot = SLOTS[slot]
-    series_key = a.series or rot[now.timetuple().tm_yday % len(rot)]
-    name, tag, feeds = SERIES[series_key]
-
     state = json.loads(STATE.read_text()) if STATE.exists() else {"seen": [], "recent": []}
     day = now.strftime("%Y-%m-%d")
     done = state.get("slots_done", {})
+    if not a.slot and not a.series and slot in done.get(day, []):
+        # GitHub cron fires only ~2x/day: when the current slot is already done, catch up the
+        # latest missed slot instead of wasting the run (still max 14 slots/day, 1 post per run)
+        hm = now.hour * 60 + now.minute
+        missed = [s for s in SLOTS if int(s[:2]) * 60 + int(s[2:]) <= hm and s not in done.get(day, [])]
+        if missed:
+            slot = max(missed); print("Catch-up slot", slot)
+    rot = SLOTS[slot]
+    series_key = a.series or rot[now.timetuple().tm_yday % len(rot)]
+    name, tag, feeds = SERIES[series_key]
     if not a.slot and slot in done.get(day, []):
         print("Slot", slot, "already posted today"); return
     items = fetch(feeds, set(state["seen"]))
