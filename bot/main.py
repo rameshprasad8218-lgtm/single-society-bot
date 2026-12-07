@@ -61,7 +61,7 @@ def safe_push():
     print("push failed after retries", file=sys.stderr)
 
 
-def main():
+def run_once():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slot"); ap.add_argument("--series"); ap.add_argument("--no-publish", action="store_true")
     a = ap.parse_args()
@@ -159,6 +159,26 @@ def main():
     if in_ci:
         git("add", "-A"); git("commit", "-m", f"log {stem} {status}"); safe_push()
     print(status, png)
+
+
+
+
+def _n_done():
+    try:
+        return sum(len(v) for v in json.loads(STATE.read_text()).get("slots_done", {}).values())
+    except Exception:
+        return 0
+
+
+def main():
+    # GitHub cron fires only ~2-3x/day: make up to 3 posts per run (current slot, then missed ones).
+    # Total still capped at 14/day by SLOTS (Make.com budget: <=15 posts/day).
+    manual = any(x in sys.argv for x in ("--slot", "--series"))
+    for _ in range(1 if manual else 3):
+        before = _n_done()
+        run_once()
+        if _n_done() == before:
+            break
 
 
 if __name__ == "__main__":
