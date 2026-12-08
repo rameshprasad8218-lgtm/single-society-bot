@@ -93,9 +93,12 @@ def run_once():
         items = [i for i in fetch(feeds, set(state["seen"])) if not same_story(i["title"], state["recent"])]
     if not items:
         print("No fresh news for", series_key); return
-    data, item = write(name, items, state["recent"])
-    if not data and len(items) > MAX_ITEMS_TO_AI:  # morning slots were lost to "nothing suitable": try next batch once
-        data, item = write(name, items[MAX_ITEMS_TO_AI:], state["recent"])
+    try:  # 8 Dec: Gemini 503 crashed the run; now just stop, next run fills the slot (catch-up mode)
+        data, item = write(name, items, state["recent"])
+        if not data and len(items) > MAX_ITEMS_TO_AI:  # morning slots were lost to "nothing suitable": try next batch once
+            data, item = write(name, items[MAX_ITEMS_TO_AI:], state["recent"])
+    except RuntimeError as e:
+        print("AI unavailable, slot left for next run:", e); return
     if not data:
         print("AI skipped: nothing suitable"); return
     if roman_dup(data):

@@ -116,9 +116,13 @@ def write(series_name, items, recent_titles):
         "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"},
     }
     data, last_err = None, None
-    for model in [GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"]:
+    # 8 Dec: two runs crashed on Gemini 503 (overloaded) -> every slot of that run was lost.
+    # More free fallback models (404 = unknown name, skipped) and a longer wait between tries.
+    models = list(dict.fromkeys([GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest",
+                                 "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
+    for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 r = requests.post(url, params={"key": key}, json=body, timeout=240)
                 if r.status_code in (404, 400):
@@ -129,7 +133,8 @@ def write(series_name, items, recent_titles):
                 break
             except Exception as e:
                 last_err = f"{model}: {e}"
-                time.sleep(10)
+                if attempt < 2:
+                    time.sleep(15 * (attempt + 1))  # max ~45s wait per model (job limit is 15 min)
         if data is not None:
             break
     if data is None:
