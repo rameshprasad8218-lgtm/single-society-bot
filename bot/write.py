@@ -13,6 +13,7 @@ KADE NIYAM:
 1. Sirf wahi facts aur numbers likho jo neeche diye text mein hain. Koi number apne se mat banao.
 2. Maut, hadsa, aatank, aparadh, aapda, beemari -> "serious": true, aur koi mazaak nahi (chat aur joke khaali chhodo).
 3. Dharm, jaati, aurat, kisi neta/celebrity par personal mazaak kabhi nahi. Mazaak sirf situation par.
+3k. Caste, jati, aarakshan (SC/ST/OBC/EWS) ki khabar par poster mat banao; skip karo. "Khadi desh" nahi, hamesha "Gulf desh" likho.
 3i. chat, asar aur caption mein bhagwan, puja, prarthana, mannat ya shukrana jaisi dharmik baat mat likho (exam/result posts mein bhi nahi). Mazaak padhai, phone, mummy-beta wali situation par rakho.
 3c. Shabd galat mat badlo: "tareef" (praise) ka matlab tariff NAHI hai, aur "tariff" ka matlab tareef nahi. Headline mein sirf wahi likho jo news kehti hai (jaise Trump ne India ki TAREEF ki, tariff nahi lagaya). Agar headline se khabar ka matlab ulta ho sakta hai, to skip karo.
 3d. Team ka sahi naam: agar match India A / U19 / women / emerging / junior team ka hai to headline aur caption mein wahi likho (jaise "INDIA A"), kabhi sirf "TEAM INDIA" mat likho. Result ulta ya bada mat dikhao (A-team ki haar != Team India out). Stats tile mein "khabar aayi" jaisa filler mat likho, sirf asli number/fact.
@@ -58,6 +59,11 @@ KHABREIN:
 RELIGION = re.compile(
     r"\b(mandir|masjid|mosque|temple|church|dargah|gurudwara|gurdwara|namaz|deepam|hindu|hinduon|muslim|musalman|"
     r"dharm parishad|dharmik vivad)\b|मंदिर|मस्जिद|दरगाह|गुरुद्वारा|नमाज|हिंदू|हिन्दू|मुस्लिम", re.I)
+
+
+# caste / reservation stories are too sensitive for jokes (21:33 on 9 Dec: SC/ST/OBC vs EWS quota went out with jokes)
+CASTE = re.compile(
+    r"\b(obc|dalit|jati|jaati|caste|aarakshan|arakshan|reservation|anarakshit|anarshit|ews)\b|आरक्षण|दलित|जाति|ईडब्ल्यूएस", re.I)
 
 
 FIR_AS_PHIR = re.compile(r"\bfir\b(?=\s+(?:se\b|meh[ae]?ng|mehng|mahang|sast|hui\s+meh|badh))", re.I)
@@ -151,6 +157,8 @@ def write(series_name, items, recent_titles):
                        ensure_ascii=False) + " " + item["title"]
     if RELIGION.search(check):
         print("Religion-related story: skipping slot"); return None, None
+    if CASTE.search(check):
+        print("Caste/reservation story: skipping slot"); return None, None
     for k in ("line1", "line2", "line3"):  # fix mixed-case glitches like "HAari"
         if isinstance(data.get(k), str) and any(c.islower() for c in data[k]) and any(c.isupper() for c in data[k][1:]):
             data[k] = data[k].upper()
