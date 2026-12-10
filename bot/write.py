@@ -22,6 +22,7 @@ KADE NIYAM:
 3h. Do mashhoor logon ke rishte, jhagde ya dosti wali khabar mein chat/asar mein un par koi tana ya joke nahi (jaise "purani baatein bhool gaye", "sorry bolne ka time"). Joke sirf aam aadmi ki situation par; warna chat khaali chhodo. "Paas" students ke liye "safal" likho, "kulpati" jaisa galat shabd kabhi nahi.
 3b. Serious post (maut/hadsa/aatank): caption mein "like banta hai", emoji-bhari hype ya engagement-bait nahi; sirf shant, izzat wali line. Masjid/mandir/church jaisi dharmik jagah ka naam mat likho. Har shabd ki spelling dobara check karo (jaise "lashkar", "masjid").
 3j. Anumaan ko ho chuka fact mat banao: news mein "tootenge", "ho sakta hai", "ummeed", "taiyari" likha ho to headline/sub/caption mein bhi "tod sakti hai", "ho sakta hai" likho, "tod diye" ya "ho gaya" nahi.
+3l. Headline hook ho, seedha English elaan nahi: "TRAILER READY TO RELEASE" ke bajaye "BHANSALI KA / TRAILER / AANE WALA HAI" jaisa bolchaal Hinglish, jisme pehli line mein naam ya paisa/exam wali baat ho. "asar" mein bhi anumaan ko pakka fact mat banao ("lambi line lagegi" nahi, "line lag sakti hai").
 4. Politics mein kisi party ka paksh mat lo.
 4b. Dharm se judi vivad wali khabar (mandir, masjid, church, dargah, deepam, namaz, Hindu-Muslim) bilkul mat chuno, rajneeti slot mein bhi nahi.
 3g. Rape/gangrape/yaun hinsa, mahilaon ya bachchon par aparaadh wali khabar par poster BILKUL mat banao (skip karo), chahe serious=true hi kyun na ho. "FIR" ka matlab police case hai, "phir" nahi: headline mein "FIR HUI MEHENGI" jaisa ulta-seedha shabd-khel mat karo.
@@ -124,21 +125,23 @@ def write(series_name, items, recent_titles):
     data, last_err = None, None
     # 8 Dec: two runs crashed on Gemini 503 (overloaded) -> every slot of that run was lost.
     # More free fallback models (404 = unknown name, skipped) and a longer wait between tries.
+    # 10 Dec: gemini-2.5-flash-lite returned 404 (retired) and the catch-up slot was lost.
     models = list(dict.fromkeys([GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest",
-                                 "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
+                                 "gemini-3.5-flash", "gemini-3.5-flash-lite"]))
     for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         for attempt in range(3):
             try:
                 r = requests.post(url, params={"key": key}, json=body, timeout=240)
                 if r.status_code in (404, 400):
-                    last_err = f"{model}: {r.status_code} {r.text[:200]}"; break
+                    last_err = f"{model}: {r.status_code} {r.text[:200]}"; print("AI model failed:", last_err); break
                 r.raise_for_status()
                 data = parse_reply(r.json()["candidates"][0]["content"]["parts"][-1]["text"])
                 print("AI model used:", model)
                 break
             except Exception as e:
-                last_err = f"{model}: {e}"
+                last_err = f"{model}: {e}".replace(key, "***")  # HTTP errors carry the key in the URL
+                print("AI model failed:", last_err[:200])
                 if attempt < 2:
                     time.sleep(15 * (attempt + 1))  # max ~45s wait per model (job limit is 15 min)
         if data is not None:
