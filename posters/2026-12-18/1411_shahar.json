@@ -1,0 +1,55 @@
+{
+ "data": {
+  "pick": 3,
+  "source_title": "UP Weather: लखनऊ समेत आठ शहरों में विजिबिलिटी हुई जीरो, 28 जिलों में ऑरेंज और 32 में येलो अलर्ट",
+  "serious": false,
+  "tag": "ZERO VISIBILITY",
+  "line1": "UP MEIN ITNA KOHRA,",
+  "line2": "SAMNE WALA",
+  "line3": "DIKHNA BAND HUA",
+  "sub": "8 shahron mein visibility zero, 28 zilon mein orange alert",
+  "stats": [
+   {
+    "n": "ZERO",
+    "t": "Visibility 8 cities"
+   },
+   {
+    "n": "28",
+    "t": "Zile orange alert mein"
+   },
+   {
+    "n": "32",
+    "t": "Zile yellow alert mein"
+   }
+  ],
+  "chat": [
+   {
+    "who": "PAPA",
+    "say": "Road par gaadi chala rahe hain ya badalon mein?"
+   },
+   {
+    "who": "BETA",
+    "say": "Aage wali gaadi ki back light hi GPS hai!"
+   }
+  ],
+  "asar_label": "TUMPE ASAR",
+  "asar": "Subah road par nikalte waqt headlights on rakhein",
+  "icon": "alert",
+  "caption": "UP mein kohre ka aisa sitam ki samne ki sadak gayab ho gayi hai! 🌫️🥶\n\n• Mausam vibhag ne 28 zilon ke liye orange alert jari kiya\n• 32 zilon mein ghane kohre ka yellow alert jari hai\n\nSubah-subah drive karte waqt dhyan rakhein aur aage wali gaadi se doori banaye rakhein. 🚗\n\nAapke shahar mein aaj kohra kaisa hai? Comment mein batao!",
+  "hashtags": [
+   "#UPWeather",
+   "#LucknowFog",
+   "#ColdWave",
+   "#WeatherUpdate",
+   "#SingleSociety"
+  ],
+  "source_text": "Source: Navbharat Live"
+ },
+ "item": {
+  "title": "UP Weather: लखनऊ समेत आठ शहरों में विजिबिलिटी हुई जीरो, 28 जिलों में ऑरेंज और 32 में येलो अलर्ट",
+  "source": "Navbharat Live",
+  "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPdmF0R0dUdTA5Z3RXS2REaFVWbHgzQjBORFBVTUxpX2NSdXhNODQxa2NiU1AyalNBVlFBQ3d4NWtfVlA5aFRDeG1GOUc3SnNqLVNNM29WV1lxM3N3MEJGZnN0MUNNaGFtaUJuQUt1bTJ0UWFVTkx0MzBxbDUxbnhMUGJSVkdZeXMyeUpMZTY2VWp4UVBjNEhUdnAyVndndThXeUpyVnZkSkZOQ1RVTDlUeG1GbkJXTHF5ckdaUNIBygFBVV95cUxNejR4RGo1Rm5mcXNaYzBPSUVDSDVnSTl2LV84aldZUklzMkltWjVCN1dlek5vUjRXbXhlS0pnN09JWUhsME8zaVdGdFFRMFFtQXB0S0xYNHBiZ0htanpJbmNGdGtuNjY3eVBoYmxaMkhnaHdOTExwVVYzOTUzTjVTX1JtT3pseGs0RWdUWTN4NzlrVGFGRXdsLXB4eUo0RTBRR3JTc2hSbDlveGRyQUNCTHhRVGVsbmJjWjhHelRlQVo4YlM5dGpQQ3dR?oc=5",
+  "published": "Fri, 18 Dec 2026 05:24:09 GMT",
+  "summary": ""
+ }
+}
