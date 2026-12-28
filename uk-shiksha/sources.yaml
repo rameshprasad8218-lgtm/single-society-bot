@@ -1,0 +1,52 @@
+# Official notice pages the bot watches. Add or remove freely.
+# kind: "browser" = page needs JavaScript (opened in headless Chrome), "html" = plain page.
+# Only links that look like notices (PDF, or text with notice words) are kept.
+sources:
+  - id: ubse
+    name: "UK Board (UBSE)"
+    short: "UK Board"
+    url: "https://ubse.uk.gov.in/"
+    kind: browser
+    audience: school
+  - id: kumaun
+    name: "Kumaun University"
+    short: "Kumaun University"
+    url: "https://kunainital.ac.in/"
+    kind: browser
+    audience: college
+  - id: kumaun_exam
+    name: "Kumaun University Exam Cell"
+    short: "Kumaun University"
+    url: "https://kunainital.ac.in/examination-cell"
+    kind: browser
+    audience: college
+  - id: sdsuv
+    name: "Sri Dev Suman Uttarakhand University"
+    short: "Sridev Suman University"
+    url: "https://www.sdsuv.ac.in/"
+    kind: browser
+    audience: college
+  - id: hnbgu
+    name: "HNB Garhwal University"
+    short: "HNB Garhwal University"
+    url: "https://hnbgu.ac.in/index.php/whatsnew-archive"
+    kind: browser
+    audience: college
+  - id: uou
+    name: "Uttarakhand Open University"
+    short: "Uttarakhand Open University"
+    url: "https://uou.ac.in/"
+    kind: browser
+    audience: college
+  - id: utu_circulars
+    name: "Uttarakhand Technical University (Circulars)"
+    short: "UTU"
+    url: "https://uktech.ac.in/en/circulars"
+    kind: browser
+    audience: college
+  - id: utu_news
+    name: "Uttarakhand Technical University (News)"
+    short: "UTU"
+    url: "https://uktech.ac.in/en/feature/news-and-announcements"
+    kind: browser
+    audience: college

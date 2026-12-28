@@ -1,0 +1,173 @@
+"""Uttarakhand Shiksha Update bot.
+  python -m bot.main watch   -> every 30 min: approvals + new official notices -> posters (+ video for big news)
+  python -m bot.main daily   -> once a day: one evergreen tips poster from content/tips.json
+Set DRY_RUN=1 to send everything only to your own Telegram chat (nothing public)."""
+import json, os, sys, time, traceback
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from . import gemini, poster, publish, tracker, video
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB = ROOT / "public"; PUB.mkdir(exist_ok=True)
+PENDING = ROOT / "state" / "pending.json"
+TGSTATE = ROOT / "state" / "telegram.json"
+LOG = ROOT / "state" / "log.jsonl"
+E = os.getenv
+DRY = E("DRY_RUN", "0") == "1"
+OWNER = E("TELEGRAM_OWNER_CHAT")
+CHANNEL = OWNER if DRY else E("TELEGRAM_CHANNEL")
+MAX_POSTS = int(E("MAX_POSTS_PER_RUN", "4"))
+MAX_VIDEOS = int(E("MAX_VIDEOS_PER_RUN", "1"))
+AUTO_VIDEO = E("AUTO_VIDEO", "0") == "1"
+
+
+def jload(p, d):
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else d
+
+
+def jsave(p, v):
+    p.parent.mkdir(exist_ok=True); p.write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def log(**kw):
+    kw["t"] = time.strftime("%Y-%m-%d %H:%M")
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(kw, ensure_ascii=False) + "\n")
+
+
+def prune_public(days=4):
+    cut = time.time() - days * 86400
+    for f in PUB.glob("*"):
+        if f.stat().st_mtime < cut:
+            f.unlink()
+
+
+def caption_of(info, item):
+    tags = " ".join(info.get("hashtags", [])[:5]) or "#UttarakhandNews #UKBoard"
+    return f"{info.get('caption', info['headline'])}\n\n🔗 Official notice: {item['url']}\n\n{tags}\n🔔 Follow: @ukshikshaupdate"
+
+
+def post_poster(path, caption):
+    publish.tg_photo(CHANNEL, path, caption)
+    if not DRY:
+        publish.ig_image(path, caption)
+        publish.fb_photo(path, caption)
+
+
+def publish_video(p):
+    """p = pending entry. Posts to channel + YouTube + Instagram Reel + Facebook."""
+    publish.tg_video(CHANNEL, caption=p["caption"], file_id=p["file_id"])
+    if DRY:
+        return
+    local = ROOT / p["public"]
+    if not local.exists():
+        publish.tg_download(p["file_id"], local)
+    publish.youtube_upload(local, p["yt_title"], p["yt_desc"], p["yt_tags"])
+    publish.ig_reel(local, p["caption"])
+    publish.fb_video(local, p["caption"])
+
+
+def handle_approvals():
+    st = jload(TGSTATE, {"offset": 0}); pend = jload(PENDING, {})
+    for u in publish.tg_updates(st["offset"] + 1 if st["offset"] else 0):
+        st["offset"] = u["update_id"]
+        cb = u.get("callback_query")
+        if not cb or str(cb["from"]["id"]) != str(OWNER):
+            continue
+        act, _, pid = cb.get("data", "").partition(":")
+        p = pend.pop(pid, None)
+        if not p:
+            publish.tg_answer(cb["id"], "पहले ही हो चुका"); continue
+        if act == "ok":
+            publish.tg_answer(cb["id"], "Post हो रहा है ✅")
+            try:
+                publish_video(p); log(kind="video_posted", id=pid, title=p["yt_title"])
+                publish.tg_text(OWNER, f"✅ Video post हो गया: {p['yt_title']}")
+            except Exception as e:
+                publish.tg_text(OWNER, f"⚠️ Video post में दिक्कत: {e}")
+        else:
+            publish.tg_answer(cb["id"], "Reject कर दिया ❌"); log(kind="video_rejected", id=pid)
+    jsave(TGSTATE, st); jsave(PENDING, pend)
+
+
+def make_video(browser, info, item):
+    out = PUB / f"{item['id']}.mp4"
+    video.build(browser, info, out, ROOT / "work" / item["id"])
+    title = f"{info['headline']} | {item['short']} #shorts"
+    desc = (f"{info.get('detail', '')}\n\n" + "\n".join(f"👉 {f['k']}: {f['v']}" for f in info.get("facts", [])) +
+            f"\n\n🔗 Official notice: {item['url']}\n\nUttarakhand के हर school और university का update सबसे पहले 🔔 Subscribe करें\n"
+            + " ".join(info.get("hashtags", [])))
+    tags = [item["short"], "Uttarakhand news", "UK Board", "Uttarakhand university", "exam update", "result",
+            "Uttarakhand Shiksha Update"] + [h.strip("#") for h in info.get("hashtags", [])]
+    cap = caption_of(info, item)
+    entry = {"public": f"public/{out.name}", "yt_title": title, "yt_desc": desc, "yt_tags": tags, "caption": cap}
+    if AUTO_VIDEO and not DRY:
+        sent = publish.tg_video(CHANNEL, out, cap)
+        entry["file_id"] = sent["video"]["file_id"] if sent else None
+        publish_video(entry)
+        return
+    sent = publish.tg_video(OWNER, out, "🎬 नया Video तैयार है। Post करें?\n\n" + title,
+                            buttons=[{"text": "✅ Post करो", "callback_data": f"ok:{item['id']}"},
+                                     {"text": "❌ मत करो", "callback_data": f"no:{item['id']}"}])
+    if sent:
+        entry["file_id"] = sent["video"]["file_id"]
+        pend = jload(PENDING, {}); pend[item["id"]] = entry; jsave(PENDING, pend)
+
+
+def watch():
+    handle_approvals()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=["--disable-dev-shm-usage"])
+        page = browser.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36")
+        can_post = bool(E("TELEGRAM_BOT_TOKEN") and (OWNER or CHANNEL))
+        # until a posting channel is set up, only record baselines; new notices stay unseen so none are lost
+        st, items = tracker.find_new(page, commit_new=can_post)
+        if not can_post:
+            items = []
+        tracker.save_state(st)
+        page.close()
+        posts = videos = 0
+        for item in items:
+            if posts >= MAX_POSTS:
+                break
+            try:
+                info = gemini.summarize(item)
+                if not info.get("relevant"):
+                    log(kind="skipped", url=item["url"], title=item["title"]); continue
+                data = dict(info, short=item["short"], when=poster.today_hi(),
+                            src=item["url"].split("/")[2].replace("www.", ""))
+                png = PUB / f"{item['id']}.png"
+                poster.render(browser, data, png)
+                post_poster(png, caption_of(info, item)); posts += 1
+                log(kind="poster", url=item["url"], headline=info["headline"])
+                if info.get("video_worthy") and info.get("script") and videos < MAX_VIDEOS:
+                    make_video(browser, info, item); videos += 1
+            except Exception as e:
+                traceback.print_exc()
+                log(kind="error", url=item["url"], err=str(e)[:300])
+                if OWNER:
+                    publish.tg_text(OWNER, f"⚠️ Notice process नहीं हुआ: {item['title'][:80]}\n{item['url']}\n{str(e)[:200]}")
+        browser.close()
+    prune_public()
+
+
+def daily():
+    if not (E("TELEGRAM_BOT_TOKEN") and CHANNEL):
+        print("[daily] no posting channel set up yet, skipping"); return
+    tips = json.loads((ROOT / "content" / "tips.json").read_text(encoding="utf-8"))
+    ds = ROOT / "state" / "daily.json"; st = jload(ds, {"i": 0})
+    tip = tips[st["i"] % len(tips)]
+    data = dict(tip, category="tips", when=poster.today_hi(), src="Uttarakhand Shiksha Update")
+    png = PUB / f"tip_{st['i']}.png"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); poster.render(b, data, png); b.close()
+    cap = f"{tip['headline']} ✅\n\n" + "\n".join(f"{i+1}. {l[0]}" for i, l in enumerate(tip['list'])) + \
+          "\n\nSave करें और दोस्तों को भेजें 📲\n🔔 Follow: @ukshikshaupdate\n" + " ".join(tip.get("hashtags", ["#UttarakhandStudents", "#StudyTips"]))
+    post_poster(png, cap)
+    st["i"] += 1; jsave(ds, st); log(kind="daily_tip", headline=tip["headline"])
+
+
+if __name__ == "__main__":
+    {"watch": watch, "daily": daily}[sys.argv[1] if len(sys.argv) > 1 else "watch"]()
