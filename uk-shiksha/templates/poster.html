@@ -101,7 +101,7 @@ if(cat==='tips'){
  <div class="h" id="hh" style="left:55px;top:315px;width:640px">${headline(D.headline,D.highlight)}</div>
  <div style="position:absolute;left:690px;top:230px;z-index:2">${mascot({who,pose,mouth,w:340})}</div>
  ${notes.join('')}
- <div class="stamp" style="right:46px;top:1040px">OFFICIAL<br>NOTICE<br>✔</div>`;
+ <div class="stamp" style="right:46px;top:1040px">${D.stamp ? esc(D.stamp) : "OFFICIAL<br>NOTICE<br>✔"}</div>`;
  window.__fit=()=>{fit(document.getElementById('hh'),110,52,318);
  document.querySelectorAll('[data-fit]').forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);while((el.scrollWidth>el.clientWidth+2||el.scrollHeight>s*1.12*2+4)&&s>28){s-=2;el.style.fontSize=s+'px'}})};
 }

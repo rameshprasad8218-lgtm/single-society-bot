@@ -169,5 +169,27 @@ def daily():
     st["i"] += 1; jsave(ds, st); log(kind="daily_tip", headline=tip["headline"])
 
 
+def manual():
+    """Post a hand-written item from content/manual.json right now: poster + voiced video, straight to the channel."""
+    m = json.loads((ROOT / "content" / "manual.json").read_text(encoding="utf-8"))
+    done = jload(ROOT / "state" / "manual_done.json", [])
+    if m["id"] in done:
+        print("[manual] already posted:", m["id"]); return
+    cap = m["caption"] + "\n\n" + " ".join(m["hashtags"]) + "\n🔔 Follow: @ukshikshaupdate"
+    data = dict(m, when=poster.today_hi(), src=m["url"].split("/")[2].replace("www.", ""))
+    png = PUB / f"{m['id']}.png"; mp4 = PUB / f"{m['id']}.mp4"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=["--disable-dev-shm-usage"])
+        poster.render(b, data, png)
+        video.build(b, m, mp4, ROOT / "work" / m["id"])
+        b.close()
+    target = OWNER if DRY else CHANNEL
+    publish.tg_photo(target, png, cap)
+    publish.tg_video(target, mp4, cap)
+    if not DRY:
+        done.append(m["id"]); jsave(ROOT / "state" / "manual_done.json", done)
+    log(kind="manual", id=m["id"])
+
+
 if __name__ == "__main__":
-    {"watch": watch, "daily": daily}[sys.argv[1] if len(sys.argv) > 1 else "watch"]()
+    {"watch": watch, "daily": daily, "manual": manual}[sys.argv[1] if len(sys.argv) > 1 else "watch"]()
