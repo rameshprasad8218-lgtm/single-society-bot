@@ -15,18 +15,26 @@ STYLE = os.getenv("VOICE_STYLE", "Read this like a friendly, energetic Hindi new
 
 def _gemini(text):
     key = os.environ["GEMINI_API_KEY"]
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS_MODEL}:generateContent?key={key}"
-    body = {"contents": [{"parts": [{"text": f"{STYLE} {text}"}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}}}}
-    for i in range(4):
-        r = requests.post(url, json=body, timeout=120)
+    prompts = [f"{STYLE} {text}", f"Say in Hindi, clearly and cheerfully: {text}", text]
+    models = [GEMINI_TTS_MODEL, GEMINI_TTS_MODEL, "gemini-2.5-pro-preview-tts", GEMINI_TTS_MODEL, GEMINI_TTS_MODEL]
+    for i, model in enumerate(models):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+        body = {"contents": [{"parts": [{"text": prompts[i % len(prompts)]}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}}}}
+        try:
+            r = requests.post(url, json=body, timeout=120)
+        except requests.RequestException as e:
+            print(f"[tts] request error {e}"); time.sleep(10); continue
         if r.status_code == 200:
-            part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
-            pcm = np.frombuffer(base64.b64decode(part["data"]), dtype=np.int16).astype(np.float32) / 32768
-            return pcm
-        print(f"[tts] gemini {r.status_code} {r.text[:160]}")
-        time.sleep(25 * (i + 1))  # free tier: few requests per minute
+            try:
+                part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+                return np.frombuffer(base64.b64decode(part["data"]), dtype=np.int16).astype(np.float32) / 32768
+            except (KeyError, IndexError, TypeError):
+                print(f"[tts] {model} gave no audio (try {i+1}): {r.text[:200]}")
+                time.sleep(6); continue
+        print(f"[tts] {model} {r.status_code} {r.text[:160]}")
+        time.sleep(25 * (i + 1) if r.status_code == 429 else 8)
     raise RuntimeError("gemini tts failed")
 
 
