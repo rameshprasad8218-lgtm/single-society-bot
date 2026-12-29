@@ -1,0 +1,28 @@
+name: UK Shiksha - Instagram test
+on:
+  push:
+    paths: ["uk-shiksha/content/igtest.txt"]
+  workflow_dispatch:
+jobs:
+  ig:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: uk-shiksha } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - name: Post latest poster to Instagram via Uplika
+        env:
+          UPLIKA_API_KEY: ${{ secrets.UKS_UPLIKA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.UKS_TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ vars.UKS_TELEGRAM_OWNER_CHAT }}
+        run: |
+          python - <<'PY'
+          import glob, os
+          from bot import publish
+          png = sorted(glob.glob("public/*.png"), key=os.path.getmtime)[-1]
+          ok = publish.ig_image(png, "Uttarakhand Shiksha Update 📚\nहर school और university का update सबसे पहले।\n\n#UttarakhandNews #UKBoard #Uttarakhand\n🔔 Follow: @ukshikshaupdate")
+          publish.tg_text(os.environ["TELEGRAM_OWNER_CHAT"], f"Instagram (Uplika) test: {'✅ post ho gaya' if ok else '❌ fail - log dekho'}")
+          print("OK" if ok else "FAIL")
+          PY

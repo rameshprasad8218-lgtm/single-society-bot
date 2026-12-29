@@ -49,10 +49,11 @@ def caption_of(info, item):
     return f"{info.get('caption', info['headline'])}\n\n🔗 Official notice: {item['url']}\n\n{tags}\n🔔 Follow: @ukshikshaupdate"
 
 
-def post_poster(path, caption):
+def post_poster(path, caption, ig=True):
     publish.tg_photo(CHANNEL, path, caption)
     if not DRY:
-        publish.ig_image(path, caption)
+        if ig:
+            publish.ig_image(path, caption)
         publish.fb_photo(path, caption)
 
 
@@ -253,7 +254,7 @@ def hourly():
             except Exception:
                 traceback.print_exc()
         b.close()
-    post_poster(png, cap)
+    post_poster(png, cap, ig=not made)  # Insta: reel only when a video exists
     if made:
         sent = publish.tg_video(CHANNEL, mp4, cap)
         entry = {"public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,

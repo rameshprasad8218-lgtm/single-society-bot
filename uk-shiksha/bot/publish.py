@@ -1,7 +1,7 @@
 """Posting. Each platform runs only if its keys are present in GitHub Secrets.
 Telegram   : TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL (e.g. @ukshikshaupdate), TELEGRAM_OWNER_CHAT (your own chat id)
 YouTube    : YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
-Instagram  : IG_USER_ID, META_TOKEN      Facebook Page: FB_PAGE_ID, FB_PAGE_TOKEN
+Instagram  : UPLIKA_API_KEY (via Uplika, preferred) or IG_USER_ID, META_TOKEN      Facebook Page: FB_PAGE_ID, FB_PAGE_TOKEN
 Public file links for Instagram/Facebook come from this repo's public/ folder (repo must be public)."""
 import json, os, time
 from pathlib import Path
@@ -85,6 +85,50 @@ def youtube_upload(path, title, description, tags):
     return vid
 
 
+# ---------------- Instagram via Uplika (REST API) ----------------
+U = "https://api.uplika.com/v1"
+
+
+def _uh():
+    return {"authorization": f"Bearer {E('UPLIKA_API_KEY')}", "content-type": "application/json"}
+
+
+def _uplika_account(platform="instagram"):
+    r = requests.get(f"{U}/accounts", headers=_uh(), timeout=30).json()
+    items = r.get("data") or r.get("accounts") or (r if isinstance(r, list) else [])
+    for a in items:
+        if (a.get("platform") or a.get("channel")) == platform:
+            return a.get("id")
+    print("[uplika] no instagram account:", str(r)[:300])
+
+
+def _uplika_media(path, ctype):
+    path = Path(path); size = path.stat().st_size
+    r = requests.post(f"{U}/media/presign", headers=_uh(), timeout=60, json={
+        "fileName": path.name, "contentType": ctype, "bytes": size, "aiGenerated": True}).json()
+    if "uploadUrl" not in r:
+        print("[uplika] presign:", str(r)[:300]); return None
+    with open(path, "rb") as f:
+        requests.put(r["uploadUrl"], data=f, headers={"content-type": r.get("contentType", ctype)}, timeout=600).raise_for_status()
+    c = requests.post(f"{U}/media/{r['id']}/complete", headers=_uh(), timeout=120)
+    if c.status_code >= 300:
+        print("[uplika] complete:", c.text[:300]); return None
+    return r["id"]
+
+
+def uplika_post(path, caption, ctype):
+    acc = E("UPLIKA_IG_ACCOUNT") or _uplika_account()
+    if not acc:
+        return None
+    mid = _uplika_media(path, ctype)
+    if not mid:
+        return None
+    r = requests.post(f"{U}/posts", headers={**_uh(), "Idempotency-Key": f"uks-{Path(path).name}"}, timeout=120,
+                      json={"content": caption[:2150], "accountIds": [acc], "mediaIds": [mid], "wait": True})
+    print(f"[uplika] {r.status_code} {r.text[:300]}")
+    return r.status_code < 300
+
+
 # ---------------- Instagram ----------------
 def _ig_publish(creation):
     for _ in range(30):
@@ -101,6 +145,11 @@ def _ig_publish(creation):
 
 
 def ig_image(path, caption):
+    if E("UPLIKA_API_KEY"):
+        try:
+            return uplika_post(path, caption, "image/png" if str(path).endswith(".png") else "image/jpeg")
+        except Exception as e:
+            print("[uplika] image failed:", e); return None
     if not (E("IG_USER_ID") and E("META_TOKEN")):
         return None
     r = requests.post(f"{G}/{E('IG_USER_ID')}/media", data={
@@ -109,6 +158,11 @@ def ig_image(path, caption):
 
 
 def ig_reel(path, caption):
+    if E("UPLIKA_API_KEY"):
+        try:
+            return uplika_post(path, caption, "video/mp4")
+        except Exception as e:
+            print("[uplika] reel failed:", e); return None
     if not (E("IG_USER_ID") and E("META_TOKEN")):
         return None
     r = requests.post(f"{G}/{E('IG_USER_ID')}/media", data={
