@@ -1,0 +1,77 @@
+{
+ "series": "Truck Khabar",
+ "lines": [
+  {
+   "who": "C",
+   "say": "रमेश भैया, ट्रक ड्राइवर के एनकाउंटर पर इतना बवाल क्यों हुआ?",
+   "text": "Ramesh bhaiya, truck driver ke encounter par itna bawaal kyu hua?",
+   "tag": "ENCOUNTER PROTEST",
+   "big": "",
+   "mood": "worried"
+  },
+  {
+   "who": "R",
+   "say": "सीआईटीयू ने ट्रक ड्राइवर के एनकाउंटर के विरोध में ट्रांसपोर्ट हड़ताल बुलाई थी।",
+   "text": "CITU ne truck driver ke encounter ke virodh mein transport hartal bulayi thi.",
+   "tag": "CITU STRIKE",
+   "big": "",
+   "mood": "serious"
+  },
+  {
+   "who": "C",
+   "say": "तो फिर वहां ऐसा क्या हो गया भैया?",
+   "text": "Toh phir wahan aisa kya ho gaya bhaiya?",
+   "tag": "KUSUR KISKA",
+   "big": "",
+   "mood": "worried"
+  },
+  {
+   "who": "R",
+   "say": "इस सीआईटीयू ट्रांसपोर्ट हड़ताल के दौरान अचानक झड़पें शुरू हो गईं।",
+   "text": "Is CITU transport hartal ke dauran achanak jhadpe shuru ho gayi.",
+   "tag": "CLASHES ERUPT",
+   "big": "",
+   "mood": "serious"
+  },
+  {
+   "who": "R",
+   "say": "ड्राइवर एनकाउंटर के विरोध में बुलाई इस हड़ताल में झड़पें भड़क उठीं।",
+   "text": "Driver encounter ke virodh mein bulayi is hartal mein jhadpe bhadak uthi.",
+   "tag": "HARTAL PROTEST",
+   "big": "",
+   "mood": "serious"
+  },
+  {
+   "who": "C",
+   "say": "ड्राइवर भाइयों, क्या हड़ताल में ऐसी झड़पें सही हैं, अपनी राय बताएं?",
+   "text": "Driver bhaiyo, kya hartal mein aisi jhadpe sahi hain, apni rai batayein?",
+   "tag": "APNI RAI DEIN",
+   "big": "",
+   "mood": "serious"
+  }
+ ],
+ "yt_title": "Transport STRIKE Me Bawaal! 💥 | Truck Khabar #shorts",
+ "caption": "Truck driver encounter ke virodh mein transport hartal par bawaal!\n\n💬 Kya hartal ke dauran aisi jhadpe sahi hain? 👇\n👉 CITU ne truck driver ke encounter par transport hartal bulayi\n👉 Virodh pradarshan ke dauran achanak jhadpe shuru hui\n👉 Hartal ke dauran sthiti kafi tanaavpoorn ho gayi\n\n🔁 Kisi driver bhai ko bhejo\n➕ Follow karo, roz naye raaz",
+ "hashtags": [
+  "#shorts",
+  "#truckdriver",
+  "#transportstrike",
+  "#citu",
+  "#truckkhabar",
+  "#transportnews"
+ ],
+ "tags": [
+  "citu transport strike",
+  "truck driver encounter",
+  "transport strike clashes",
+  "citu strike news",
+  "truck driver protest",
+  "truck khabar",
+  "transport news hindi",
+  "indian truck driver",
+  "trucking news india",
+  "narayan road carriers"
+ ],
+ "topic_key": "citu transport strike truck encounter",
+ "source": "The Hindu"
+}
