@@ -23,13 +23,13 @@ QUERIES = ["truck drivers India", "transport ministry new rule vehicles", "NHAI 
            "national permit truck", "driving licence rule India", "truck transporters India", "logistics freight rates India",
            "fog highway advisory India", "road safety India trucks", "GST e-way bill transporters", "toll plaza new rule",
            "electric truck India", "vehicle fitness test rule India", "overloading trucks fine", "highway closed traffic advisory"]
-BAD = ("murder", "killed", "dead", "death", "dies", "encounter", "clash", "protest", "strike", "hartal", "arrest",
+BAD = ("california", "usa", "u.s.", "canada", "america", "uk ", "australia", "murder", "killed", "dead", "death", "dies", "encounter", "clash", "protest", "strike", "hartal", "arrest",
        "bjp", "congress", "election", "rape", "violence", "terror", "shot", "riot", "communal")
 
 PROMPT = """You make a Hindi news poster for Indian truck drivers (page "Narayan Road Carriers").
 News headline ({src}, {date}): "{title}"
 Use ONLY facts in this headline: no extra dates, numbers or names. It must be useful for truck drivers / transporters
-anywhere in India (rules, fines, toll, diesel, permits, highways, weather/road closures, safety, freight, schemes).
+anywhere in India. It MUST be news from India (not USA, Canada or other countries) (rules, fines, toll, diesel, permits, highways, weather/road closures, safety, freight, schemes).
 If not useful, or about crime, violence, deaths, politics, protests or strikes, return {{"skip": true}}.
 Return ONLY JSON:
 {{"tag": 1-3 English CAPS words for the tape (e.g. "NAYA NIYAM", "TOLL UPDATE", "DIESEL RATE", "ROAD ALERT"),
@@ -185,6 +185,7 @@ def tick(force=False):
 
 
 if __name__ == "__main__":
-    r = tick(force=True)
-    if r:
-        print("made", r[0]); print(json.dumps(r[1], ensure_ascii=False, indent=1))
+    for _ in range(int(sys.argv[1]) if len(sys.argv) > 1 else 1):
+        r = tick(force=True)
+        if r:
+            print("made", r[0]); print(json.dumps(r[1], ensure_ascii=False, indent=1))
