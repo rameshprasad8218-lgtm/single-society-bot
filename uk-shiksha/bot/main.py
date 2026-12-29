@@ -227,10 +227,11 @@ def hourly():
         print("[hourly] nothing found this hour"); return
     hid = re.sub(r"[^a-z0-9-]", "", (info.get("key") or "x").lower())[:40] + time.strftime("-%m%d%H", now)
     src = info.get("source_name") or "Uttarakhand Shiksha Update"
-    data = dict(info, when=poster.today_hi(), src=src, stamp="LATEST NEWS" if info.get("kind") == "news" else "KNOW MORE")
+    data = dict(info, when=poster.today_hi(), src=src, stamp="LATEST NEWS" if info.get("kind") == "news" else None)
     png = PUB / f"{hid}.png"; mp4 = PUB / f"{hid}.mp4"
     tags = " ".join(info.get("hashtags", [])[:5])
-    cap = f"{info.get('caption', info['headline'])}\n\n🔗 Source: {src}\n\n{tags}\n🔔 Follow: @ukshikshaupdate"
+    cap = (f"{info.get('caption', info['headline'])}\n\n" + (f"🔗 Source: {src}\n\n" if info.get("kind") == "news" else "") +
+           f"{tags}\n🔔 Follow: @ukshikshaupdate")
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=["--disable-dev-shm-usage"])
         poster.render(b, data, png)

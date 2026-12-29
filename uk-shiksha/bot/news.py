@@ -80,14 +80,76 @@ def _ask(prompt):
     return None
 
 
+import hashlib
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+
+from . import gemini
+
+QUERIES = ["Uttarakhand Board exam", "UBSE result", "Kumaun University exam", "Sri Dev Suman University",
+           "HNB Garhwal University", "Uttarakhand Open University", "UKSSSC", "UKPSC", "Uttarakhand scholarship students",
+           "Uttarakhand school holiday", "Doon University admission", "Uttarakhand Technical University"]
+
+WRITE = """You write for "Uttarakhand Shiksha Update" (Uttarakhand students, school to university).
+News headline (from {src}, {date}): "{title}"
+Use ONLY the facts in this headline. Do not add dates, numbers or details that are not in it.
+If it is not useful news for Uttarakhand students, set "found": false.
+Simple Hindi (Devanagari); words like Result, Exam, Form, Admit Card may stay English.
+""" + FORMAT
+
+
+def _rss(q):
+    url = "https://news.google.com/rss/search?q=" + requests.utils.quote(q + " when:3d") + "&hl=en-IN&gl=IN&ceid=IN:en"
+    r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    out = []
+    for it in ET.fromstring(r.content).iter("item"):
+        title = (it.findtext("title") or "").strip()
+        src = (it.findtext("source") or "").strip()
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3]
+        try:
+            age = time.time() - parsedate_to_datetime(it.findtext("pubDate")).timestamp()
+        except Exception:
+            age = 0
+        out.append({"title": title, "src": src or "News", "link": it.findtext("link") or "", "age": age,
+                    "date": it.findtext("pubDate") or ""})
+    return out
+
+
 def next_update(done_keys, done_heads, topic_i):
-    """Returns (info dict, used_topic) or (None, False)."""
-    done = "; ".join((done_heads + done_keys)[-40:]) or "none"
-    j = _ask(NEWS_PROMPT.replace("{done}", done))
-    if j and j.get("found") and j.get("_grounded") and j.get("headline") and j.get("key") not in done_keys:
-        return j, False
-    topic = TOPICS[topic_i % len(TOPICS)]
-    j = _ask(EXPLAIN_PROMPT.replace("{topic}", topic).replace("{done}", done))
-    if j and j.get("found") and j.get("_grounded") and j.get("headline"):
-        return j, True
+    """Newest real news (Google News RSS, last 3 days) turned into a post; else a fresh tips post.
+    Returns (info, used_topic)."""
+    seen = set(done_keys)
+    items = []
+    for q in QUERIES[topic_i % len(QUERIES):] + QUERIES[: topic_i % len(QUERIES)]:
+        try:
+            for it in _rss(q):
+                k = "n-" + hashlib.sha1(it["title"].lower().encode()).hexdigest()[:12]
+                if k not in seen and it["age"] < 3 * 86400 and "uttarakhand" in (it["title"] + q).lower():
+                    it["key"] = k; items.append(it)
+        except Exception as e:
+            print("[news] rss", q, e)
+        if len(items) >= 6:
+            break
+    items.sort(key=lambda x: x["age"])
+    for it in items[:3]:
+        try:
+            j = gemini._post([{"text": WRITE.replace("{src}", it["src"]).replace("{date}", it["date"]).replace("{title}", it["title"])}],
+                             temperature=0.3)
+        except Exception as e:
+            print("[news] write failed", e); return None, True
+        if j and j.get("found") and j.get("headline"):
+            j.update(key=it["key"], kind="news", source_name=it["src"], source_url=it["link"])
+            return j, True
+        done_keys.append(it["key"])  # not useful: don't look at it again
+    try:
+        tip = gemini.fresh_tip(gemini.TIP_THEMES[topic_i % len(gemini.TIP_THEMES)], done_heads, with_script=True)
+        tip.update(kind="tips", category="tips", key="t-" + hashlib.sha1(tip["headline"].encode()).hexdigest()[:10],
+                   short="Exam Tips", source_name="Uttarakhand Shiksha Update",
+                   facts=[{"k": l[2] if len(l) > 2 else "✅", "v": l[0]} for l in tip["list"][:3]],
+                   caption=tip["headline"] + "\n\n" + "\n".join(f"{i+1}. {l[0]}" for i, l in enumerate(tip["list"])))
+        return tip, True
+    except Exception as e:
+        print("[news] tip failed", e)
     return None, False
