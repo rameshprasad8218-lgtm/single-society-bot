@@ -84,7 +84,7 @@ function drawFun() {
       g.font = '800 44px "Baloo 2"'; g.fillStyle = ink; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText((l.who || '') + ':', 70, y);
       scribble(70, y + 54, g.measureText((l.who || '') + ':').width, ink); burst(70 + g.measureText((l.who || '') + ':').width + 40, y + 20, ink);
       y = words(l.text || '', 70, y + 70, 560, i === 0 ? 62 : 54, ink, hi, hiW) + 46; });
-    cast(P.who || 'R', 800, 1290, 1.12, { mouth: .5, dir: -1, look: -.5, arm, smile: P.smile ?? .8, brow: P.brow || 0 });
+    cast(P.who || 'R', 800, 1290, 1.12, { mouth: .5, dir: -1, look: -.5, arm: 'none', smile: P.smile ?? .8, brow: P.brow || 0 });
   } else if (P.mode === 'quote') {         // small line + big quote on top, character big at the bottom centre
     g.textAlign = 'center'; g.font = '600 44px "Baloo 2"'; g.fillStyle = ink; g.textBaseline = 'top'; g.fillText(P.kicker || '', 540, 120);
     words(P.quote || '', 540, 190, 900, 96, hi, ink, hiW, 'center', 1.05);
