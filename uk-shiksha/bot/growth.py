@@ -262,6 +262,10 @@ def report(g):
         L += ["", f"💡 {g['insight']}"]
     if g.get("queries"):
         L += ["", "🤖 Bot ab in topics pe focus kar raha hai: " + ", ".join(g["queries"][:4])]
+    st = _strat()
+    if st.get("notes"):
+        L += ["", "🧠 Bot ne is hafte khud ye badlav kiye:", st["notes"],
+              f"(Quiz: {st.get('quiz_per_day')}/din · share line: {st.get('share_line')})"]
     ka = g.get("kind_avg", {})
     if ka:
         L += [f"📈 Avg views: news {ka.get('news', '-')} · tips {ka.get('tips', '-')} → mix khud adjust ho raha hai"]
@@ -318,9 +322,17 @@ def tick():
         _save(g)
 
 
+def _strat():
+    try:
+        from . import engage
+        return engage.strategy()
+    except Exception:
+        return {}
+
+
 def hot_queries():
-    return _load().get("queries", [])
+    return list(dict.fromkeys(_strat().get("extra_queries", []) + _load().get("queries", [])))
 
 
 def hot_themes():
-    return _load().get("themes", [])
+    return list(dict.fromkeys(_strat().get("extra_themes", []) + _load().get("themes", [])))

@@ -96,6 +96,7 @@ Use ONLY the facts in this headline. Do not add dates, numbers or details that a
 It must be directly about Uttarakhand education: schools, colleges, universities, exams, results, admissions,
 recruitment exams, scholarships or school closures. Weather, crime, politics or general news -> "found": false
 (weather only if the headline itself says schools/colleges are closed).
+Never write about leaked or "viral" question papers, paper-leak claims or "guaranteed questions": -> "found": false.
 Simple Hindi (Devanagari); words like Result, Exam, Form, Admit Card may stay English.
 """ + FORMAT
 

@@ -50,6 +50,8 @@ def caption_of(info, item):
 
 
 def post_poster(path, caption, ig=True):
+    from . import engage
+    caption = engage.decorate(caption)
     publish.tg_photo(CHANNEL, path, caption)
     if not DRY:
         if ig:
@@ -120,6 +122,7 @@ def make_video(browser, info, item):
     cap = caption_of(info, item)
     entry = {"kind": "notice", "public": f"public/{out.name}", "yt_title": title, "yt_desc": desc, "yt_tags": tags, "caption": cap}
     if AUTO_VIDEO and not DRY:
+        from . import engage; cap = engage.decorate(cap)
         sent = publish.tg_video(CHANNEL, out, cap)
         entry["file_id"] = sent["video"]["file_id"] if sent else None
         publish_video(entry, tg=False)
@@ -207,6 +210,7 @@ def daily(slot="am"):
                 mp4 = PUB / f"{tid}.mp4"
                 video.build(b, info, mp4, ROOT / "work" / tid)
                 cap = _tip_caption(tip)
+                from . import engage; cap = engage.decorate(cap)
                 sent = publish.tg_video(CHANNEL, mp4, cap)
                 entry = {"kind": "tips", "public": f"public/{mp4.name}", "caption": cap,
                          "yt_title": f"{tip['headline']} | Exam Tips #shorts",
@@ -259,6 +263,7 @@ def hourly():
         b.close()
     post_poster(png, cap)  # every poster goes to Insta too, like Telegram
     if made:
+        from . import engage; cap = engage.decorate(cap)
         sent = publish.tg_video(CHANNEL, mp4, cap)
         entry = {"kind": "tips" if info.get("kind") == "tips" else "news", "public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,
                  "yt_title": f"{info['headline']} | {info.get('short', 'Uttarakhand')} #shorts"[:95],
