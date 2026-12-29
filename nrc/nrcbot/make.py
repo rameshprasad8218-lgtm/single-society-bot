@@ -28,7 +28,7 @@ SLOTS = ["18:00", "19:30", "21:00"]  # IST, same every day
 VOICE = {"R": E("NRC_VOICE_R", "Charon"), "C": E("NRC_VOICE_C", "Puck")}
 STYLE = {"R": "Speak as Ramesh, a calm, experienced Indian truck driver in his 40s, warm Hindi, natural pace:",
          "C": "Speak as Chhotu, a curious, cheerful 20-year-old truck helper, lively Hindi, natural pace:"}
-NEWS_Q = ["truck drivers India", "transport ministry trucks rule", "NHAI toll FASTag", "diesel price India",
+NEWS_Q = ["new traffic rule trucks India", "truck drivers India", "transport ministry trucks rule", "NHAI toll FASTag", "diesel price India",
           "highway truck accident India", "truck e-challan", "commercial vehicle new rule India", "truck strike India",
           "driving licence new rule India", "expressway trucks"]
 EVERGREEN = ["Truck ka Science: ek truck ke kitne tyre aur kyun", "Truck ka Science: air brake kaise kaam karta hai",
@@ -65,8 +65,10 @@ Return ONLY JSON:
  "topic_key": 3-6 lowercase words naming the topic}}"""
 
 RULES = {
-    "news": "Use ONLY facts written in this news headline (source given). Do not add dates, numbers or names not in it. "
-            "If the headline is not useful for Indian truck drivers, return {\"skip\": true}.",
+    "news": "State the news fact from this headline ONCE (only what the headline says: no new dates, numbers or names). "
+            "Then give 3-4 practical, well-known tips for truck drivers about that topic (general advice, clearly not part of "
+            "the news). Every line must say something new: no repeating. If the headline is about crime, violence, police "
+            "encounters, politics, protests, strikes, deaths or is not useful for Indian truck drivers, return {\"skip\": true}.",
     "ever": "Use only well-established, widely known facts. If something is a belief or not proven, say so (\"pakka saboot nahi\").",
     "story": "A short fictional story (Ramesh and Chhotu on the highway) that ends with ONE real, well-known safety lesson. "
              "Add \"Kahani kaalpanik hai, facts asli hain.\" at the end of the caption.",
@@ -166,7 +168,10 @@ def write_script(slot_i, st):
             try:
                 for it in _rss(q):
                     k = hashlib.sha1(it["title"].lower().encode()).hexdigest()[:12]
-                    if k not in seen and it["age"] < 3 * 86400:
+                    bad = any(w in it["title"].lower() for w in ("murder", "killed", "dead", "death", "encounter", "clash",
+                                                                   "protest", "strike", "hartal", "police", "arrest", "bjp",
+                                                                   "congress", "election", "minister slams", "violence"))
+                    if k not in seen and it["age"] < 3 * 86400 and not bad:
                         it["key"] = k; items.append(it)
             except Exception as e:
                 print("[nrc] rss", e)
