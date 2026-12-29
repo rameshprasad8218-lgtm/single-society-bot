@@ -1,0 +1,76 @@
+{
+ "series": "Sadak Ki Kahaniyan",
+ "lines": [
+  {
+   "who": "C",
+   "say": "अरे रमेश भैया, रात को ढाबे पर ट्रक क्यों रोका?",
+   "text": "Are Ramesh bhaiya, raat ko dhabe par truck kyu roka?",
+   "tag": "RAAT KA DHABA",
+   "big": "",
+   "mood": "worried"
+  },
+  {
+   "who": "R",
+   "say": "अरे छोटू, लगातार गाड़ी चलाना मौत को बुलावा है।",
+   "text": "Are Chhotu, lagaataar gaadi chalana maut ko bulawa hai.",
+   "tag": "FATIGUE DANGER",
+   "big": "",
+   "mood": "serious"
+  },
+  {
+   "who": "C",
+   "say": "तो क्या सोना जरूरी है भैया?",
+   "text": "Toh kya sona zaroori hai bhaiya?",
+   "tag": "NEED SLEEP",
+   "big": "",
+   "mood": ""
+  },
+  {
+   "who": "R",
+   "say": "हाँ, हर चार घंटे बाद पंद्रह मिनट आराम करो।",
+   "text": "Haan, har chaar ghante baad pandrah minat aaram karo.",
+   "tag": "4 GHANTE RULE",
+   "big": "15 MIN",
+   "mood": "serious"
+  },
+  {
+   "who": "C",
+   "say": "समझा भैया, नींद भगाने से अच्छी जान है!",
+   "text": "Samjha bhaiya, neend bhagane se achhi jaan hai!",
+   "tag": "SAFE DRIVE",
+   "big": "",
+   "mood": "happy"
+  },
+  {
+   "who": "C",
+   "say": "दोस्तों, आप लंबी ड्राइव पर कब रुकते हो?",
+   "text": "Dosto, aap lambi drive par kab rukte ho?",
+   "tag": "COMMENT NOW",
+   "big": "",
+   "mood": ""
+  }
+ ],
+ "yt_title": "WARNING ⚠️ Raat Ke Dhabe Par Ye Galti Mat Karo! | Sadak Ki Kahaniyan #shorts",
+ "caption": "Raat ke dhabe par truck rokna aur aaram karna kyun zaroori hai?\n💬 Aapki kya raay hai, comments mein batao 👇\n👉 Lagaataar gaadi chalane se accident ka khatra badhta hai\n👉 Har chaar ghante baad driver ko break lena chahiye\n👉 Thakan hone par caffeine ya paani ka use karein\n👉 Kahani kaalpanik hai, facts asli hain.\n🔁 Kisi driver bhai ko bhejo\n➕ Follow karo, roz naye raaz",
+ "hashtags": [
+  "#shorts",
+  "#truckdriver",
+  "#highway",
+  "#roadsafety",
+  "#narayanroadcarriers",
+  "#driverlife"
+ ],
+ "tags": [
+  "truck safety",
+  "highway rules",
+  "driver tips",
+  "dhaba night",
+  "accident prevention",
+  "trucker life",
+  "indian truckers",
+  "road safety",
+  "safe driving",
+  "narayan road carriers"
+ ],
+ "topic_key": "dhabe pe raat safety"
+}
