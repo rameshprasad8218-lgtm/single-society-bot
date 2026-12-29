@@ -43,6 +43,42 @@ Return ONLY JSON:
  "mood": "serious" or ""}}"""
 
 
+FUN = """You create ONE brand-new Pinterest-style poster idea for Indian truck drivers (page "Narayan Road Carriers").
+Style: desi meme / punchy line, Hinglish (Roman script), relatable trucker life: highway, dhaba, malik (owner), toll, diesel,
+loading, ghar ki yaad, neend, traffic police, kohra, tyre, family, mehnat, safety. Funny or motivating, never insulting.
+Mode: {mode}.
+  meme  -> "lines": 2-3 objects {{"who": short CAPS speaker like "MALIK", "DRIVER", "BIWI", "CHHOTU", "TOLL WALA", "text": max 16 words}}
+  quote -> "kicker": 2-4 words, "quote": max 10 words (strong, memorable)
+  bold  -> "stack": 3-5 short CAPS chunks that read as one desi line (e.g. "DIESEL","KA RATE","SUNKAR","DIL"), "kicker": 2-3 words ending "..."
+Never name a real person, celebrity, actor, politician, brand, film or song. No politics, religion jokes, vulgarity or alcohol.
+Must be NEW: not like any of these earlier ones: {done}
+Return ONLY JSON: {{"mode": "{mode}", ...fields above..., "highlight": 1-2 words from the text to colour,
+ "who": "R" (Ramesh, driver ~45) or "C" (Chhotu, young helper), "smile": 0-1, "arm": "none"|"stop"|"shock",
+ "caption": Hinglish caption 2-3 lines + "💬 <question> 👇" + "➕ Follow karo, roz naye truck posters",
+ "hashtags": 6 hashtags incl. "#truckdriver" "#trucklife", "key": 3-6 lowercase words naming the idea}}"""
+
+
+def fun(st):
+    modes = ["meme", "quote", "bold"]
+    mode = modes[st.get("fun_i", 0) % 3]
+    st["fun_i"] = st.get("fun_i", 0) + 1
+    done = st.get("fun_done", [])[-80:]
+    for _ in range(2):
+        j = gemini._post([{"text": FUN.format(mode=mode, done="; ".join(done))}], temperature=1.0)
+        if isinstance(j, list):
+            j = next((x for x in j if isinstance(x, dict)), {})
+        if not j:
+            continue
+        txt = " ".join([j.get("quote", ""), " ".join(j.get("stack", [])), " ".join(l.get("text", "") for l in j.get("lines", []))]).lower()
+        k = hashlib.sha1((j.get("key", "") or txt).encode()).hexdigest()[:12]
+        if txt.strip() and k not in st.get("fun_keys", []):
+            st.setdefault("fun_keys", []).append(k); st["fun_keys"] = st["fun_keys"][-800:]
+            st.setdefault("fun_done", []).append(j.get("key") or txt[:60]); st["fun_done"] = st["fun_done"][-200:]
+            j["mode"] = mode
+            return j
+    return None
+
+
 def ist():
     return time.gmtime(time.time() + 19800)
 
@@ -85,7 +121,8 @@ def pick(st):
 
 def render(info, out):
     from playwright.sync_api import sync_playwright
-    data = {k: info.get(k) for k in ("tag", "headline", "highlight", "facts", "tip", "source", "mood")}
+    data = {k: info.get(k) for k in ("tag", "headline", "highlight", "facts", "tip", "source", "mood", "mode", "lines",
+                                     "quote", "kicker", "stack", "who", "smile", "arm")}
     data.update(date=time.strftime("%d %b %Y", ist()), accent=int(time.time() // 1800))
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=["--disable-dev-shm-usage"])
@@ -106,7 +143,8 @@ def publish(img, info):
     with open(img, "rb") as f:
         requests.put(r["uploadUrl"], data=f, headers={"content-type": r.get("contentType", "image/jpeg")}, timeout=300).raise_for_status()
     requests.post(f"{U}/media/{r['id']}/complete", headers=_h(), timeout=120).raise_for_status()
-    cap = info["caption"].strip() + f"\n\nSource: {info.get('source', '')}\n" + " ".join(info.get("hashtags", [])[:6])
+    src = f"\n\nSource: {info['source']}" if info.get("source") else ""
+    cap = info["caption"].strip() + src + "\n\n" + " ".join(info.get("hashtags", [])[:6])
     p = requests.post(f"{U}/posts", headers={**_h(), "Idempotency-Key": f"nrcp-{img.stem}"}, timeout=120,
                       json={"content": cap[:2150], "accountIds": ids, "mediaIds": [r["id"]], "wait": True})
     print("[nrc-poster]", p.status_code, p.text[:200])
@@ -123,7 +161,10 @@ def tick(force=False):
     if not force and (time.time() - st.get("last", 0) < (EVERY_MIN - 3) * 60 or st["n"] >= DAILY_MAX):
         return
     try:
-        info = pick(st)
+        # alternate: trending trucker news <-> fresh fun poster (meme / quote / bold); news first when there is some
+        want_news = st.get("i", 0) % 2 == 0
+        st["i"] = st.get("i", 0) + 1
+        info = (pick(st) or fun(st)) if want_news else (fun(st) or pick(st))
         if info:
             PUB.mkdir(exist_ok=True)
             img = PUB / f"np_{time.strftime('%Y%m%d_%H%M', ist())}.jpg"
@@ -131,7 +172,7 @@ def tick(force=False):
             ok = publish(img, info) if E("NRC_UPLIKA_API_KEY") else False
             st["n"] += 1 if ok else 0
             st["last"] = time.time()
-            st.setdefault("log", []).append({"t": time.strftime("%F %H:%M", ist()), "h": info["headline"], "ok": ok})
+            st.setdefault("log", []).append({"t": time.strftime("%F %H:%M", ist()), "h": info.get("headline") or info.get("quote") or info.get("mode"), "ok": ok})
             st["log"] = st["log"][-100:]; st["keys"] = st.get("keys", [])[-600:]
             for old in sorted(PUB.glob("np_*.jpg"))[:-20]:
                 old.unlink()

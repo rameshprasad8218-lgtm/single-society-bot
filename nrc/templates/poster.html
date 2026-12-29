@@ -58,5 +58,51 @@ function draw() {
   g.fillText(`स्रोत: ${P.source || ''}  •  ${P.date || ''}`, 30, H - 32);
   g.textAlign = 'right'; g.font = '800 32px "Baloo 2"'; g.fillStyle = '#F5C43C'; g.fillText('NARAYAN ROAD CARRIERS', W - 30, H - 32);
 }
-document.fonts.load('700 40px Hind').then(() => document.fonts.load('800 40px "Baloo 2"')).then(() => { draw(); document.title = 'READY'; });
+
+// ---------- FUN posters (Pinterest style): mode 'meme' | 'quote' | 'bold' ----------
+const FUN = [['#FFC21A','#C1121F','#1E130C'],['#1D3B8B','#FFD23F','#FFFFFF'],['#F1F1F1','#D00000','#14213D'],['#FF7A3D','#14213D','#FFFFFF'],
+             ['#2A9D8F','#FFE66D','#FFFFFF'],['#7B2CBF','#FFD23F','#FFFFFF'],['#E63946','#FFF3B0','#FFFFFF'],['#0B132B','#5BC0BE','#FFFFFF']];
+function words(txt, x, y, maxW, size, base, hi, hiWords, align = 'left', lh = 1.18) {
+  g.font = `800 ${size}px "Baloo 2"`; g.textBaseline = 'top'; g.textAlign = 'left';
+  const lines = wrap(txt, maxW, g.font);
+  lines.forEach((ln, i) => { const ws = ln.split(' '); const tot = g.measureText(ln).width; let cx = align === 'center' ? x - tot / 2 : x;
+    ws.forEach(w => { const clean = w.replace(/[.,!?…]/g, '').toLowerCase(); g.fillStyle = hiWords.includes(clean) ? hi : base; g.fillText(w + ' ', cx, y + i * size * lh); cx += g.measureText(w + ' ').width; }); });
+  return y + lines.length * size * lh;
+}
+function scribble(x, y, w, col) { g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y + 14, x + w, y - 4); g.stroke(); }
+function burst(x, y, col) { g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const a = -1.2 + k * .45; g.beginPath(); g.moveTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); g.lineTo(x + Math.cos(a) * 56, y + Math.sin(a) * 56); g.stroke(); } }
+function cast(who, x, y, s, o) { (who === 'C' ? window.drawChhotu : window.drawRamesh)(g, x, y, s, Object.assign({ t: 0, blink: 0 }, o)); }
+function drawFun() {
+  const C = FUN[(P.accent || 0) % FUN.length], bg = C[0], hi = C[1], ink = C[2];
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const v = g.createRadialGradient(540, 700, 200, 540, 700, 900); v.addColorStop(0, 'rgba(255,255,255,.12)'); v.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const hiW = (P.highlight || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const arm = P.arm === 'stop' ? 'stop' : P.arm === 'shock' ? 'shock' : 'none';
+  if (P.mode === 'meme') {                 // "YOU: ... / ME: ..." dialogue left, big character right
+    let y = 210;
+    (P.lines || []).slice(0, 3).forEach((l, i) => {
+      g.font = '800 44px "Baloo 2"'; g.fillStyle = ink; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText((l.who || '') + ':', 70, y);
+      scribble(70, y + 54, g.measureText((l.who || '') + ':').width, ink); burst(70 + g.measureText((l.who || '') + ':').width + 40, y + 20, ink);
+      y = words(l.text || '', 70, y + 70, 560, i === 0 ? 62 : 54, ink, hi, hiW) + 46; });
+    cast(P.who || 'R', 800, 1290, 1.12, { mouth: .5, dir: -1, look: -.5, arm, smile: P.smile ?? .8, brow: P.brow || 0 });
+  } else if (P.mode === 'quote') {         // small line + big quote on top, character big at the bottom centre
+    g.textAlign = 'center'; g.font = '600 44px "Baloo 2"'; g.fillStyle = ink; g.textBaseline = 'top'; g.fillText(P.kicker || '', 540, 120);
+    words(P.quote || '', 540, 190, 900, 96, hi, ink, hiW, 'center', 1.05);
+    for (let k = 0; k < 9; k++) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 5; g.beginPath(); const a = Math.PI + k * .4; g.moveTo(540 + Math.cos(a) * 420, 1000 + Math.sin(a) * 420); g.lineTo(540 + Math.cos(a) * 470, 1000 + Math.sin(a) * 470); g.stroke(); }
+    cast(P.who || 'R', 540, 1340, 1.32, { mouth: .2, dir: 1, look: .2, arm, smile: P.smile ?? .5, brow: P.brow || 0 });
+  } else {                                 // 'bold': stacked tilted big words, character on the left
+    g.save(); g.translate(560, 170); g.rotate(-.05);
+    const stack = (P.stack || []).slice(0, 5); let y = 0;
+    stack.forEach((w, i) => { const size = i === 0 ? 150 : i === stack.length - 1 ? 80 : 120; g.font = `800 ${size}px "Baloo 2"`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillStyle = i % 2 ? ink : hi; g.fillText(w, 0, y); y += size * 1.02; });
+    if (P.kicker) { g.font = '800 64px "Baloo 2"'; g.fillStyle = ink; g.fillText(P.kicker, 140, y + 10); scribble(-20, y + 90, 330, hi); }
+    g.restore();
+    burst(150, 210, hi); burst(960, 150, hi);
+    cast(P.who || 'R', 330, 1330, 1.15, { mouth: .3, dir: 1, look: .6, arm, smile: P.smile ?? .9, brow: P.brow || 0 });
+  }
+  g.font = '800 30px "Baloo 2"'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = ink; g.globalAlpha = .9;
+  g.fillText('@narayanroadcarriers', W - 36, 56); g.textAlign = 'left'; g.fillText('NARAYAN ROAD CARRIERS', 36, 56); g.globalAlpha = 1;
+}
+
+document.fonts.load('700 40px Hind').then(() => document.fonts.load('800 40px "Baloo 2"')).then(() => { (P.mode && P.mode !== 'news' ? drawFun : draw)(); document.title = 'READY'; });
 </script></body></html>
