@@ -25,6 +25,10 @@ YT = "https://www.googleapis.com/youtube/v3"
 OUR_CHANNEL = E("YT_CHANNEL_ID", "UCEUBBqc44YMijF694647tRw")
 SEARCHES = ["Uttarakhand board exam news", "उत्तराखंड बोर्ड परीक्षा", "Uttarakhand university exam news",
             "UKSSSC news", "Kumaun University news"]
+EDU = re.compile(r"board|exam|result|admit|university|vishwavidyalaya|विश्वविद्यालय|परीक्षा|रिजल्ट|परिणाम|बोर्ड|"
+                 r"college|कॉलेज|school|स्कूल|student|छात्र|uksssc|ukpsc|ubse|kumaun|कुमाऊं|sdsuv|hnbgu|garhwal univ|"
+                 r"admission|प्रवेश|scholarship|छात्रवृत्ति|syllabus|date ?sheet|semester|सेमेस्टर|vacancy|भर्ती|teacher|शिक्षक|"
+                 r"शिक्षा|education|class 10|class 12|10th|12th|हाईस्कूल|इंटर", re.I)
 PLAYLISTS = {"news": "Uttarakhand Education News", "tips": "Exam Tips - Uttarakhand Students",
              "notice": "Official Notices - UK Board & Universities"}
 
@@ -110,7 +114,7 @@ def discover(g):
                regionCode="IN", relevanceLanguage="hi", maxResults=25)
         ids += [x["id"]["videoId"] for x in j.get("items", []) if x.get("id", {}).get("videoId")]
     g["search_i"] = k + 3
-    vids = [v for v in _stats(list(dict.fromkeys(ids))) if v["cid"] != OUR_CHANNEL]
+    vids = [v for v in _stats(list(dict.fromkeys(ids))) if v["cid"] != OUR_CHANNEL and EDU.search(v["title"])]
     chans = g.get("competitors", {})
     for v in vids:
         c = chans.setdefault(v["cid"], {"name": v["channel"], "hits": 0})
@@ -134,7 +138,14 @@ def track(g):
         up = c["contentDetails"]["relatedPlaylists"]["uploads"]
         p = yt("playlistItems", part="contentDetails", playlistId=up, maxResults=10)
         vids += [x["contentDetails"]["videoId"] for x in p.get("items", [])]
-    return [v for v in _stats(vids) if v["age_h"] < 24 * 7]
+    out = [v for v in _stats(vids) if v["age_h"] < 24 * 7]
+    for cid in ids:  # drop channels that stopped posting education content
+        mine = [v for v in out if v["cid"] == cid]
+        if mine and not any(EDU.search(v["title"]) for v in mine):
+            g["competitors"][cid]["miss"] = g["competitors"][cid].get("miss", 0) + 1
+            if g["competitors"][cid]["miss"] >= 3:
+                g["competitors"].pop(cid, None)
+    return [v for v in out if EDU.search(v["title"])]
 
 
 LEARN = """You help "Uttarakhand Shiksha Update" grow. These are the most-viewed Uttarakhand education videos this week

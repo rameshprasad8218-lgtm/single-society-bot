@@ -38,7 +38,7 @@ jobs:
         run: |
           python -c "
           from bot import growth
-          g = growth._load(); vids = (growth.discover(g) if not g.get('competitors') else []) + growth.track(g)
+          g = growth._load(); vids = growth.discover(g) + growth.track(g)
           growth.learn_topics(g, list({v['id']: v for v in vids}.values())); growth.own(g)
           g['last_track'] = growth.today(); growth._save(g); growth.report(g)
           print(len(vids), g.get('queries'))"
