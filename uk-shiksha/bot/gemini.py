@@ -6,7 +6,7 @@ import requests
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
 MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
-MODELS = list(dict.fromkeys([MODEL, "gemini-flash-latest", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"]))
+MODELS = list(dict.fromkeys([MODEL, "gemini-flash-latest", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]))
 
 PROMPT = """You write for "Uttarakhand Shiksha Update", a news channel for Uttarakhand students and parents.
 Read the OFFICIAL notice attached (from: {source}; link text: "{title}").

@@ -24,7 +24,7 @@ jobs:
           PUBLIC_PREFIX: "uk-shiksha/"
           DRY_RUN: ${{ github.event.inputs.dry_run || vars.UKS_DRY_RUN || '0' }}
           AUTO_VIDEO: ${{ vars.UKS_AUTO_VIDEO || '0' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.UKS_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: ${{ vars.UKS_GEMINI_VOICE || 'Kore' }}
           ELEVENLABS_API_KEY: ${{ secrets.UKS_ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.UKS_ELEVENLABS_VOICE_ID }}
