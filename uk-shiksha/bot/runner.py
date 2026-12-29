@@ -41,11 +41,15 @@ def next_runner():
 def main_loop():
     while True:
         t0 = time.time()
-        for name, fn in (("watch", main.watch), ("daily", main.daily)):
-            if name == "daily" and (ist_now().tm_hour, ist_now().tm_min) < (8, 30):
-                continue
+        hm = (ist_now().tm_hour, ist_now().tm_min)
+        jobs = [("watch", main.watch, ())]
+        if hm >= (8, 30):
+            jobs.append(("daily am", main.daily, ("am",)))
+        if hm >= (18, 30):
+            jobs.append(("daily pm", main.daily, ("pm",)))
+        for name, fn, args in jobs:
             try:
-                fn()
+                fn(*args)
             except Exception:
                 traceback.print_exc()
         save("uk-shiksha runner " + time.strftime("%F_%H%M", ist_now()))

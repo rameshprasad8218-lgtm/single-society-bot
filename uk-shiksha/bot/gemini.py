@@ -84,3 +84,29 @@ def summarize(item):
     out.setdefault("facts", [])
     out["facts"] = out["facts"][:3]
     return out
+
+
+TIP_THEMES = ["UK Board exam preparation", "exam day tips", "semester exam tips (Kumaun/SDSUV/HNBGU/UOU)",
+    "how to fill university online forms correctly", "after result: next steps", "back paper / improvement exam",
+    "smart study hacks", "admit card checklist", "scholarships for Uttarakhand students", "career options after 12th",
+    "motivation and stress", "parents' guide to board exams", "time table planning", "important websites for UK students",
+    "competitive exams after graduation (UKSSSC, UKPSC basics)", "college admission documents checklist",
+    "how to read a mark sheet / CGPA", "phone and social media control while studying", "revision in last 30 days",
+    "writing better answers in board exams"]
+
+
+def fresh_tip(theme, avoid, with_script=False):
+    """A brand-new tips post (and optional voiced Short script) on a theme. General advice only, no dates or numbers
+    that need checking."""
+    prompt = f"""You write for "Uttarakhand Shiksha Update" (Uttarakhand school + university students).
+Make ONE fresh tips post on: {theme}.
+Do NOT repeat these earlier headlines: {avoid[-40:]}.
+Rules: general, always-true advice only. No exam dates, no fees, no deadlines, no fake facts or statistics.
+Simple Hindi (Devanagari); common English words (Exam, Result, Form, Admit Card, Semester) may stay English.
+Return ONLY JSON:
+{{"tag": 1-3 English words for a tape label (e.g. "EXAM TIPS","SMART STUDY","CAREER GUIDE"),
+ "headline": Hindi headline max 6 words with a number, e.g. "Semester Exam में 5 गलतियाँ मत करना",
+ "highlight": 1-3 words from the headline,
+ "list": exactly 5 items, each [bold point max 5 words, explanation max 8 words, one emoji],
+ "hashtags": 5 hashtags{', "script": 6 short Hindi lines (Devanagari, numbers as words) for a 25-30 second narrated Short: line 1 a hook question, then the tips, last line exactly "ऐसे ही हर update सबसे पहले पाने के लिए follow करें"' if with_script else ''}}}"""
+    return _post([{"text": prompt}], temperature=0.9)

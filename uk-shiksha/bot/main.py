@@ -56,9 +56,10 @@ def post_poster(path, caption):
         publish.fb_photo(path, caption)
 
 
-def publish_video(p):
-    """p = pending entry. Posts to channel + YouTube + Instagram Reel + Facebook."""
-    publish.tg_video(CHANNEL, caption=p["caption"], file_id=p["file_id"])
+def publish_video(p, tg=True):
+    """p = pending entry. Posts to channel (unless already there) + YouTube + Instagram Reel + Facebook."""
+    if tg:
+        publish.tg_video(CHANNEL, caption=p["caption"], file_id=p["file_id"])
     if DRY:
         return
     local = ROOT / p["public"]
@@ -106,7 +107,7 @@ def make_video(browser, info, item):
     if AUTO_VIDEO and not DRY:
         sent = publish.tg_video(CHANNEL, out, cap)
         entry["file_id"] = sent["video"]["file_id"] if sent else None
-        publish_video(entry)
+        publish_video(entry, tg=False)
         return
     sent = publish.tg_video(OWNER, out, "🎬 नया Video तैयार है। Post करें?\n\n" + title,
                             buttons=[{"text": "✅ Post करो", "callback_data": f"ok:{item['id']}"},
@@ -156,26 +157,60 @@ def watch():
     prune_public()
 
 
-def daily():
+def _tip_caption(tip):
+    return (f"{tip['headline']} ✅\n\n" + "\n".join(f"{i+1}. {l[0]}" for i, l in enumerate(tip['list'])) +
+            "\n\nSave करें और दोस्तों को भेजें 📲\n🔔 Follow: @ukshikshaupdate\n" +
+            " ".join(tip.get("hashtags", ["#UttarakhandStudents", "#StudyTips"])))
+
+
+def daily(slot="am"):
+    """am = tips poster, pm = voiced tips Short. Fresh content from Gemini; fixed tips.json if Gemini is down."""
     if not (E("TELEGRAM_BOT_TOKEN") and CHANNEL):
         print("[daily] no posting channel set up yet, skipping"); return
-    tips = json.loads((ROOT / "content" / "tips.json").read_text(encoding="utf-8"))
     ds = ROOT / "state" / "daily.json"; st = jload(ds, {"i": 0})
     today = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))
-    if st.get("last") == today and not DRY:
-        print("[daily] already posted today"); return
-    tip = tips[st["i"] % len(tips)]
+    if st.get("last_" + slot) == today and not DRY:
+        print(f"[daily] {slot} already posted today"); return
+    heads = st.setdefault("heads", [])
+    theme = gemini.TIP_THEMES[st["i"] % len(gemini.TIP_THEMES)]
+    try:
+        tip = gemini.fresh_tip(theme, heads, with_script=(slot == "pm"))
+        assert tip.get("headline") and len(tip.get("list", [])) >= 3
+    except Exception as e:
+        print("[daily] gemini tip failed, using saved tips:", e)
+        tips = json.loads((ROOT / "content" / "tips.json").read_text(encoding="utf-8"))
+        tip = tips[st["i"] % len(tips)]
     data = dict(tip, category="tips", when=poster.today_hi(), src="Uttarakhand Shiksha Update")
-    png = PUB / f"tip_{st['i']}.png"
+    tid = f"tip_{today}_{slot}"
+    png = PUB / f"{tid}.png"
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); poster.render(b, data, png); b.close()
-    cap = f"{tip['headline']} ✅\n\n" + "\n".join(f"{i+1}. {l[0]}" for i, l in enumerate(tip['list'])) + \
-          "\n\nSave करें और दोस्तों को भेजें 📲\n🔔 Follow: @ukshikshaupdate\n" + " ".join(tip.get("hashtags", ["#UttarakhandStudents", "#StudyTips"]))
-    post_poster(png, cap)
-    st["i"] += 1
+        b = pw.chromium.launch(args=["--disable-dev-shm-usage"]); poster.render(b, data, png)
+        made_video = False
+        if slot == "pm" and tip.get("script"):
+            try:
+                info = dict(tip, short="Exam Tips", facts=[{"k": l[2] if len(l) > 2 else "✅", "v": l[0]} for l in tip["list"][:3]])
+                mp4 = PUB / f"{tid}.mp4"
+                video.build(b, info, mp4, ROOT / "work" / tid)
+                cap = _tip_caption(tip)
+                sent = publish.tg_video(CHANNEL, mp4, cap)
+                entry = {"public": f"public/{mp4.name}", "caption": cap,
+                         "yt_title": f"{tip['headline']} | Exam Tips #shorts",
+                         "yt_desc": cap + "\n\nUttarakhand के हर school और university का update सबसे पहले 🔔 Subscribe करें\nTelegram: t.me/ukshikshaupdate",
+                         "yt_tags": ["Uttarakhand students", "UK Board", "exam tips", "study tips", "Uttarakhand Shiksha Update"] +
+                                    [h.strip("#") for h in tip.get("hashtags", [])],
+                         "file_id": sent["video"]["file_id"] if sent else None}
+                if not DRY:
+                    publish_video(entry, tg=False)
+                made_video = True
+            except Exception:
+                traceback.print_exc()
+        b.close()
+    if not made_video:
+        post_poster(png, _tip_caption(tip))
+    st["i"] += 1; heads.append(tip["headline"]); st["heads"] = heads[-80:]
     if not DRY:
-        st["last"] = today
-    jsave(ds, st); log(kind="daily_tip", headline=tip["headline"])
+        st["last_" + slot] = today
+    jsave(ds, st); log(kind="daily_tip", slot=slot, headline=tip["headline"], video=made_video)
 
 
 def manual():
@@ -201,4 +236,5 @@ def manual():
 
 
 if __name__ == "__main__":
-    {"watch": watch, "daily": daily, "manual": manual}[sys.argv[1] if len(sys.argv) > 1 else "watch"]()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "watch"
+    {"watch": watch, "daily": daily, "manual": manual}[cmd](*sys.argv[2:])
