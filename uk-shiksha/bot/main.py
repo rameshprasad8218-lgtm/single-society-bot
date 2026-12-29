@@ -254,7 +254,7 @@ def hourly():
             except Exception:
                 traceback.print_exc()
         b.close()
-    post_poster(png, cap, ig=not made)  # Insta: reel only when a video exists
+    post_poster(png, cap)  # every poster goes to Insta too, like Telegram
     if made:
         sent = publish.tg_video(CHANNEL, mp4, cap)
         entry = {"public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,

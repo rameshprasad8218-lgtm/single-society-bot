@@ -116,7 +116,25 @@ def _uplika_media(path, ctype):
     return r["id"]
 
 
+def _ig_cap_ok():
+    """Instagram allows ~50 API posts/day; keep 45 so nothing gets blocked."""
+    f = Path(__file__).resolve().parents[1] / "state" / "ig.json"
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))
+    try:
+        st = json.loads(f.read_text())
+    except Exception:
+        st = {}
+    if st.get("day") != day:
+        st = {"day": day, "n": 0}
+    if st["n"] >= int(E("IG_DAILY_MAX", "45")):
+        print("[uplika] daily Instagram cap reached"); return False
+    st["n"] += 1; f.parent.mkdir(exist_ok=True); f.write_text(json.dumps(st))
+    return True
+
+
 def uplika_post(path, caption, ctype):
+    if not _ig_cap_ok():
+        return None
     acc = E("UPLIKA_IG_ACCOUNT") or _uplika_account()
     if not acc:
         return None
