@@ -1,0 +1,209 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- NRC PAPERCUT SHORT (1080x1920). window.render(t) draws frame at time t. Pure function of t.
+ One scene per voice line, each with its own paper set (highway, dhaba, night, toll, workshop, ghat, city, rain).
+ Locked cast from chars.js (Ramesh, Chhotu, Narayan truck). Arms only: none / stop / shock / wheel (no single finger).
+ Stop-motion feel (moves on twos), paper drop shadows, taped sticker headline per scene, whip-cut between scenes,
+ word-by-word captions on a paper strip, series pill, progress bar, small bottom watermark. -->
+<style>
+@font-face{font-family:'Baloo 2';src:url('../../uk-shiksha/templates/fonts/Baloo2.ttf');font-weight:400 800}
+@font-face{font-family:Hind;src:url('../../uk-shiksha/templates/fonts/Hind-Bold.ttf');font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="chars.js"></script>
+<script>
+const V = window.VIDEO || {lines:[{text:'Truck ka naya niyam aa gaya!',who:'C',tag:'NAYA NIYAM',start:.3,end:2.6},{text:'Haan Chhotu, 1 January se brake test zaroori hai.',who:'R',tag:'1 JAN 2027',start:2.9,end:6}],env:[],dur:7,series:'TRUCK KHABAR',sets:[]};
+const W = 1080, H = 1920, g = document.getElementById('c').getContext('2d');
+const INK = '#1E130C', FPS = 30;
+const SETS = ['highway','dhaba','night','toll','workshop','ghat','city','rain'];
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const eob = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const eo = k => 1 - Math.pow(1 - k, 3);
+
+function paper(fn, fill, sh = 14, stroke = true) {     // paper cut-out: drop shadow + fill + thin edge
+  g.save(); g.translate(sh * .5, sh); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); fn(); g.fill(); g.restore();
+  g.beginPath(); fn(); g.fillStyle = fill; g.fill();
+  if (stroke) { g.lineWidth = 3; g.strokeStyle = 'rgba(30,19,12,.35)'; g.stroke(); }
+}
+function grain(seed) {
+  g.save(); g.globalAlpha = .07;
+  for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#000' : '#fff'; g.fillRect(rnd(seed + i) * W, rnd(seed * 3 + i) * H, 3, 3); }
+  g.restore();
+}
+function hills(y, amp, col, seed, off) {
+  paper(() => { g.moveTo(-60, H); for (let x = -60; x <= W + 60; x += 40) g.lineTo(x, y - amp * (.5 + .5 * Math.sin((x + off) / 190 + seed))); g.lineTo(W + 60, H); g.closePath(); }, col, 10);
+}
+function road(y, t, col = '#3b3b44') {
+  paper(() => g.rect(-20, y, W + 40, 260), col, 10);
+  g.fillStyle = '#F5C43C'; const off = (t * 420) % 220;
+  for (let x = -220 + off; x < W + 220; x += 220) g.fillRect(W - x, y + 118, 110, 16);
+  g.fillStyle = '#e9e2d0'; g.fillRect(-20, y + 6, W + 40, 8);
+}
+function sun(x, y, r, col) { paper(() => g.arc(x, y, r, 0, 7), col, 8); }
+function cloud(x, y, s) { paper(() => { g.arc(x, y, 60 * s, 0, 7); g.arc(x + 70 * s, y - 25 * s, 75 * s, 0, 7); g.arc(x + 150 * s, y, 58 * s, 0, 7); }, '#FFFDF6', 8, false); }
+
+function bg(set, t, seed) {
+  const tt = Math.floor(t * 12) / 12;            // stop-motion: background moves on twos
+  if (set === 'highway') {
+    g.fillStyle = '#8ED1F2'; g.fillRect(0, 0, W, H);
+    sun(860, 380, 110, '#FFD23F'); cloud(80 + (tt * 20) % 300, 300, 1); cloud(600 - (tt * 14) % 200, 520, .7);
+    hills(830, 260, '#7CC26B', seed, tt * 30); hills(900, 180, '#4E9F52', seed + 2, tt * 60);
+    road(880, tt);
+  } else if (set === 'dhaba') {
+    g.fillStyle = '#FFB86B'; g.fillRect(0, 0, W, H);
+    sun(200, 330, 130, '#FF7A3D');
+    paper(() => g.rect(80, 520, 920, 520), '#C9784B', 16);             // dhaba wall
+    paper(() => { g.moveTo(40, 540); g.lineTo(540, 360); g.lineTo(1040, 540); g.closePath(); }, '#8E3B2E', 16);   // roof
+    paper(() => g.roundRect(330, 600, 420, 120, 14), '#FFF3D6', 8);
+    g.font = '800 80px "Baloo 2"'; g.fillStyle = '#8E3B2E'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DHABA', 540, 664);
+    for (let i = 0; i < 3; i++) paper(() => g.arc(200 + i * 340, 860, 46, 0, 7), '#5C3A21', 6);       // matke
+    paper(() => g.rect(0, 1040, W, 900), '#D9A066', 10);
+  } else if (set === 'night') {
+    g.fillStyle = '#14213D'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,230,${.4 + .6 * rnd(i + Math.floor(tt * 2))})`; g.fillRect(rnd(i) * W, rnd(i * 7) * 900, 4, 4); }
+    paper(() => g.arc(820, 360, 100, 0, 7), '#FFF6C9', 10); g.fillStyle = '#14213D'; g.beginPath(); g.arc(780, 330, 90, 0, 7); g.fill();
+    hills(840, 240, '#22335A', seed, tt * 30); hills(900, 160, '#1A2747', seed + 3, tt * 60);
+    road(880, tt, '#262632');
+  } else if (set === 'toll') {
+    g.fillStyle = '#BDE0FE'; g.fillRect(0, 0, W, H); cloud(120, 280, .9);
+    paper(() => g.rect(60, 470, 960, 90), '#2B4C7E', 14);
+    g.font = '800 64px "Baloo 2"'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TOLL PLAZA', 540, 518);
+    for (const x of [130, 470, 810]) { paper(() => g.rect(x, 560, 140, 420), '#E9ECEF', 12); paper(() => g.rect(x + 20, 620, 100, 120), '#8FD3F0', 6); }
+    const bar = Math.sin(tt * 1.5) > 0 ? -.5 : 0;
+    g.save(); g.translate(270, 900); g.rotate(bar); paper(() => g.rect(0, -14, 200, 28), '#E63946', 6); g.restore();
+    road(880, tt);
+  } else if (set === 'workshop') {
+    g.fillStyle = '#9AA5B1'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) paper(() => g.rect(i * 190 - 20, 300, 170, 700), i % 2 ? '#8A95A2' : '#7B8794', 6, false);
+    paper(() => g.roundRect(120, 380, 360, 90, 12), '#F5C43C', 8);
+    g.font = '800 54px "Baloo 2"'; g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WORKSHOP', 300, 426);
+    for (let i = 0; i < 4; i++) { g.save(); g.translate(640 + i * 90, 520); g.rotate(-.3 + i * .2); paper(() => g.roundRect(-14, -90, 28, 180, 10), '#C9CED6', 6); g.restore(); }
+    paper(() => g.arc(820, 860, 120, 0, 7), '#1C1C20', 10); paper(() => g.arc(820, 860, 54, 0, 7), '#C9CED6', 6);
+    paper(() => g.rect(0, 1040, W, 900), '#5B6470', 10);
+  } else if (set === 'ghat') {
+    g.fillStyle = '#CDEAC0'; g.fillRect(0, 0, W, H);
+    paper(() => { g.moveTo(-60, 1100); g.lineTo(260, 330); g.lineTo(560, 1100); g.closePath(); }, '#6C8E5E', 14);
+    paper(() => { g.moveTo(360, 1100); g.lineTo(760, 250); g.lineTo(1160, 1100); g.closePath(); }, '#557A48', 14);
+    paper(() => { g.moveTo(690, 400); g.lineTo(760, 250); g.lineTo(830, 400); g.closePath(); }, '#FFFFFF', 6);
+    g.strokeStyle = '#3b3b44'; g.lineWidth = 38; g.beginPath(); g.moveTo(140, 1060); g.lineTo(620, 900); g.lineTo(300, 760); g.lineTo(720, 600); g.stroke();
+    paper(() => g.roundRect(80, 470, 220, 110, 10), '#F5C43C', 8);
+    g.font = '800 44px "Baloo 2"'; g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GHAT ⚠', 190, 526);
+    road(880, tt);
+  } else if (set === 'city') {
+    g.fillStyle = '#FFE5B4'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 7; i++) { const hgt = 380 + rnd(i + seed) * 420; paper(() => g.rect(i * 160 - 30, 1060 - hgt, 150, hgt), ['#E07A5F', '#3D405B', '#81B29A', '#F2CC8F'][i % 4], 10);
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 2; c++) { g.fillStyle = rnd(i * 9 + r + c) > .4 ? '#FFF3B0' : '#2b2d42'; g.fillRect(i * 160 - 5 + c * 60, 1100 - hgt + r * 70, 38, 40); } }
+    road(880, tt);
+  } else {  // rain
+    g.fillStyle = '#5C677D'; g.fillRect(0, 0, W, H);
+    cloud(60, 260, 1.3); cloud(560, 330, 1.1);
+    hills(840, 200, '#3E4C5E', seed, tt * 30); road(880, tt, '#2a2a33');
+    g.strokeStyle = 'rgba(220,235,255,.55)'; g.lineWidth = 4;
+    for (let i = 0; i < 90; i++) { const x = (rnd(i) * W + tt * 300) % W, y = (rnd(i * 3) * H + tt * 1600) % H; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14, y + 46); g.stroke(); }
+  }
+}
+
+function slab(y) {                       // paper crate / counter that hides where the busts are cut
+  paper(() => g.rect(-20, y, W + 40, H - y + 20), '#B07A4A', 18);
+  g.fillStyle = '#9A6538'; for (let x = 0; x < W; x += 180) g.fillRect(x, y + 10, 8, 360);
+  g.fillStyle = '#C48C58'; g.fillRect(-20, y, W + 40, 14);
+}
+function sticker(text, t, k, seed, y = 360) {   // taped paper headline that slaps in
+  if (!text || k <= 0) return;
+  const s = 0.6 + 0.4 * eob(clamp(k * 2.2)), rot = (rnd(seed) - .5) * .12;
+  g.save(); g.translate(540, y); g.rotate(rot); g.scale(s, s);
+  g.font = '800 104px "Baloo 2"'; const w = Math.min(980, g.measureText(text).width + 90);
+  paper(() => g.roundRect(-w / 2, -86, w, 172, 10), '#FFFDF2', 18);
+  g.fillStyle = 'rgba(255,220,120,.85)'; g.save(); g.translate(-w / 2 + 30, -84); g.rotate(-.5); g.fillRect(-60, -18, 120, 36); g.restore();
+  g.save(); g.translate(w / 2 - 30, -84); g.rotate(.5); g.fillStyle = 'rgba(255,220,120,.85)'; g.fillRect(-60, -18, 120, 36); g.restore();
+  g.fillStyle = '#C1121F'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = 104; while (g.measureText(text).width > w - 70 && fs > 50) { fs -= 4; g.font = `800 ${fs}px "Baloo 2"`; }
+  g.fillText(text, 0, 6); g.restore();
+}
+function bigCard(txt, k, i) {          // paper number card for the key number of the line (e.g. "₹10,000")
+  if (!txt || k <= 0) return;
+  const s = eob(clamp(k)), x = i % 2 ? 300 : 780, rot = i % 2 ? -.06 : .06;
+  g.save(); g.translate(x, 600); g.rotate(rot); g.scale(s, s);
+  g.font = '800 92px "Baloo 2"'; const w = Math.max(260, g.measureText(txt).width + 70);
+  paper(() => g.roundRect(-w / 2, -80, w, 160, 22), '#F5B82E', 16);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 6); g.restore();
+}
+function series(t) {
+  const txt = V.series || 'NARAYAN ROAD CARRIERS';
+  g.save(); g.font = '800 40px "Baloo 2"'; const w = g.measureText(txt).width + 60;
+  paper(() => g.roundRect(40, 70, w, 72, 36), '#F5B82E', 8); g.fillStyle = INK; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, 70, 108);
+  g.restore();
+}
+function captions(line, t) {
+  const words = (line.text || '').split(/\s+/).filter(Boolean); if (!words.length) return;
+  const k = clamp((t - line.start) / Math.max(.3, line.end - line.start));
+  const cur = Math.min(words.length - 1, Math.floor(k * words.length));
+  // show a window of up to 5 words around the current one
+  const a = Math.max(0, Math.min(cur - 1, words.length - 5)), win = words.slice(a, a + 5);
+  g.save(); g.font = '800 74px "Baloo 2"'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const sp = 20, ws = win.map(w => g.measureText(w).width), tot = ws.reduce((x, y) => x + y, 0) + sp * (win.length - 1);
+  const sc = Math.min(1, 960 / tot); g.translate(540, 1690); g.scale(sc, sc);
+  paper(() => g.roundRect(-tot / 2 - 36, -66, tot + 72, 132, 18), 'rgba(20,20,24,.92)', 10, false);
+  let x = -tot / 2;
+  win.forEach((w, i) => { const on = a + i === cur; g.fillStyle = on ? '#FFD23F' : '#FFFFFF';
+    if (on) { g.save(); g.translate(x + ws[i] / 2, 0); g.scale(1.08, 1.08); g.fillText(w, -ws[i] / 2, 2); g.restore(); } else g.fillText(w, x, 2);
+    x += ws[i] + sp; });
+  g.restore();
+}
+function mouthAt(t) { const e = V.env || []; const i = Math.floor(t * FPS); return e.length ? clamp((e[i] || 0) * 1.6) : (Math.sin(t * 18) > 0 ? .7 : .1); }
+
+const SAFE_ARMS = ['none', 'stop', 'shock'];   // never point/thumb/think (single raised finger)
+function cast(line, i, t, lt, d) {
+  const talking = t >= line.start && t <= line.end, m = talking ? mouthAt(t) : 0;
+  const tq = Math.floor(t * 12) / 12;                       // characters move on twos
+  const blink = (tq % 3.1) < .12 ? 1 : 0;
+  const armR = line.who === 'R' ? SAFE_ARMS[(i + 1) % 3] : 'none', armC = line.who === 'C' ? (i === 0 ? 'shock' : SAFE_ARMS[i % 3]) : 'none';
+  const pop = eob(clamp(lt / .35));
+  const rx = 290, cx = 800, base = 1560;
+  const rs = line.who === 'R' ? .9 : .8, cs = line.who === 'C' ? .88 : .78;
+  g.save(); g.translate(rx, base + (1 - pop) * 200); window.drawRamesh(g, 0, 0, rs, { t: tq, mouth: line.who === 'R' ? m : 0, blink, dir: 1, look: .6,
+    brow: line.mood === 'serious' ? 1 : line.mood === 'worried' ? -1 : 0, arm: armR, smile: line.mood === 'happy' ? 1 : .3, sweat: line.mood === 'worried' ? 1 : 0 }); g.restore();
+  g.save(); g.translate(cx, base + (1 - pop) * 260); window.drawChhotu(g, 0, 0, cs, { t: tq + 1, mouth: line.who === 'C' ? m : 0, blink, dir: -1, look: -.6,
+    brow: line.mood === 'worried' ? -1 : 0, arm: armC, smile: line.mood === 'happy' ? 1 : .4, sweat: 0 }); g.restore();
+}
+function truckPass(set, lt, i) {
+  if (!['highway', 'night', 'toll', 'ghat', 'city', 'rain'].includes(set)) return;
+  const tq = Math.floor(lt * 12) / 12, x = -560 + tq * 430;   // always drives right (no mirrored lettering)
+  g.save();
+  window.drawTruck(g, x, 1030, .56, { roll: tq * 6, light: set === 'night' || set === 'rain' ? 1 : 0 }); g.restore();
+}
+
+function scene(i, t) {
+  const L = V.lines, line = L[i], next = L[i + 1];
+  const s0 = i === 0 ? 0 : line.start - .2, s1 = next ? next.start - .2 : V.dur, lt = t - s0, d = s1 - s0;
+  const set = (V.sets && V.sets[i]) || SETS[(i + (V.seed || 0)) % SETS.length];
+  bg(set, t, i + 1);
+  truckPass(set, lt, i);
+  slab(1400);
+  cast(line, i, t, lt, d);
+  sticker(line.tag, t, (lt - .15) / .5, i + 3, i === 0 ? 420 : 340);
+  bigCard(line.big, (lt - .5) / .5, i);
+  captions(line, t);
+}
+function render(t) {
+  const L = V.lines; let i = 0; while (i < L.length - 1 && t >= L[i + 1].start - .2) i++;
+  g.save(); g.clearRect(0, 0, W, H);
+  // whip-pan: first .2 s of a new scene slides in from the right with speed streaks
+  const s0 = i === 0 ? 0 : L[i].start - .2, k = clamp((t - s0) / .2);
+  if (i > 0 && k < 1) {
+    const off = (1 - eo(k)) * W;
+    g.save(); g.translate(-eo(k) * W * .5, 0); scene(i - 1, t); g.restore();
+    g.save(); g.translate(off, 0); scene(i, t); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.5)'; for (let n = 0; n < 14; n++) g.fillRect(0, rnd(n + i) * H, W, 6 + rnd(n) * 10);
+  } else scene(i, t);
+  grain(Math.floor(t * 12));
+  series(t);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H - 14, W, 14); g.fillStyle = '#F5B82E'; g.fillRect(0, H - 14, W * clamp(t / V.dur), 14);
+  g.font = '800 26px "Baloo 2"'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetX = 2; g.shadowOffsetY = 2;
+  g.fillText('NARAYAN ROAD CARRIERS', 540, 1866); g.restore();
+}
+window.render = render;
+document.fonts.load('800 40px "Baloo 2"').then(() => { render(0); document.title = 'READY'; });
+</script></body></html>

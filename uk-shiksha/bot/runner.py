@@ -22,7 +22,7 @@ def save(msg):
         if r.returncode:
             print("[runner]", " ".join(a[:3]), "->", r.returncode, (r.stdout + r.stderr)[-400:])
         return r
-    sh("git", "add", "-A", "uk-shiksha/state", "uk-shiksha/public")
+    sh("git", "add", "-A", "uk-shiksha/state", "uk-shiksha/public", "nrc/state", "nrc/public")
     if sh("git", "diff", "--cached", "--quiet").returncode == 0:
         print("[runner] nothing to save"); return
     if sh("git", "commit", "-qm", msg).returncode != 0:
@@ -45,6 +45,14 @@ def next_runner():
     print("[runner] next runner:", r.status_code, r.text[:200])
 
 
+def _nrc_tick():
+    """Narayan Road Carriers: one new papercut Short per round until today's 3 are scheduled."""
+    import sys
+    sys.path.insert(0, str(main.ROOT.parent / "nrc"))
+    from nrcbot import make
+    make.tick()
+
+
 def main_loop():
     while True:
         t0 = time.time()
@@ -56,6 +64,7 @@ def main_loop():
             jobs.append(("daily pm", main.daily, ("pm",)))
         jobs.append(("hourly", main.hourly, ()))
         jobs.append(("engage", engage.tick, ()))
+        jobs.append(("truck channel", _nrc_tick, ()))
         jobs.append(("growth", growth.tick, ()))
         for name, fn, args in jobs:
             try:

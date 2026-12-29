@@ -36,6 +36,7 @@ jobs:
           TELEGRAM_CHANNEL: ${{ vars.UKS_TELEGRAM_CHANNEL }}
           TELEGRAM_OWNER_CHAT: ${{ vars.UKS_TELEGRAM_OWNER_CHAT }}
           UPLIKA_API_KEY: ${{ secrets.UKS_UPLIKA_API_KEY }}
+          NRC_UPLIKA_API_KEY: ${{ secrets.NRC_UPLIKA_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.UKS_YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.UKS_YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.UKS_YT_REFRESH_TOKEN }}

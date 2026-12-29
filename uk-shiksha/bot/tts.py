@@ -14,15 +14,16 @@ STYLE = os.getenv("VOICE_STYLE", "Read this like a friendly, energetic Hindi new
                   "Clear, natural pace, small pause at commas:")
 
 
-def _gemini(text):
+def _gemini(text, voice=None, style=None):
     key = os.environ["GEMINI_API_KEY"]
-    prompts = [f"{STYLE} {text}", f"Say in Hindi, clearly and cheerfully: {text}", text]
+    style = style or STYLE
+    prompts = [f"{style} {text}", f"Say in Hindi, clearly and naturally: {text}", text]
     models = [m for m in TTS_MODELS for _ in (0, 1)]
     for i, model in enumerate(models):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
         body = {"contents": [{"parts": [{"text": prompts[i % len(prompts)]}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"],
-                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}}}}
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or GEMINI_VOICE}}}}}
         try:
             r = requests.post(url, json=body, timeout=120)
         except requests.RequestException as e:
