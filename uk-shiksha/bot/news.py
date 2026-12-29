@@ -83,11 +83,11 @@ def _ask(prompt):
 def next_update(done_keys, done_heads, topic_i):
     """Returns (info dict, used_topic) or (None, False)."""
     done = "; ".join((done_heads + done_keys)[-40:]) or "none"
-    j = _ask(NEWS_PROMPT.format(done=done))
+    j = _ask(NEWS_PROMPT.replace("{done}", done))
     if j and j.get("found") and j.get("_grounded") and j.get("headline") and j.get("key") not in done_keys:
         return j, False
     topic = TOPICS[topic_i % len(TOPICS)]
-    j = _ask(EXPLAIN_PROMPT.format(topic=topic, done=done))
+    j = _ask(EXPLAIN_PROMPT.replace("{topic}", topic).replace("{done}", done))
     if j and j.get("found") and j.get("_grounded") and j.get("headline"):
         return j, True
     return None, False
