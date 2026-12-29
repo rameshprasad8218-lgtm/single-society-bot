@@ -93,7 +93,9 @@ QUERIES = ["Uttarakhand Board exam", "UBSE result", "Kumaun University exam", "S
 WRITE = """You write for "Uttarakhand Shiksha Update" (Uttarakhand students, school to university).
 News headline (from {src}, {date}): "{title}"
 Use ONLY the facts in this headline. Do not add dates, numbers or details that are not in it.
-If it is not useful news for Uttarakhand students, set "found": false.
+It must be directly about Uttarakhand education: schools, colleges, universities, exams, results, admissions,
+recruitment exams, scholarships or school closures. Weather, crime, politics or general news -> "found": false
+(weather only if the headline itself says schools/colleges are closed).
 Simple Hindi (Devanagari); words like Result, Exam, Form, Admit Card may stay English.
 """ + FORMAT
 
