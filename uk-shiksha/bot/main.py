@@ -128,7 +128,7 @@ def watch():
             items = []
         tracker.save_state(st)
         page.close()
-        posts = videos = 0
+        posts = videos = pings = 0
         for item in items:
             if posts >= MAX_POSTS:
                 break
@@ -147,7 +147,10 @@ def watch():
             except Exception as e:
                 traceback.print_exc()
                 log(kind="error", url=item["url"], err=str(e)[:300])
-                if OWNER:
+                if "gemini" in str(e).lower() or "timed out" in str(e).lower():
+                    tracker.unsee(item)  # try again next round
+                pings += 1
+                if OWNER and pings <= 2:
                     publish.tg_text(OWNER, f"⚠️ Notice process नहीं हुआ: {item['title'][:80]}\n{item['url']}\n{str(e)[:200]}")
         browser.close()
     prune_public()
@@ -158,6 +161,9 @@ def daily():
         print("[daily] no posting channel set up yet, skipping"); return
     tips = json.loads((ROOT / "content" / "tips.json").read_text(encoding="utf-8"))
     ds = ROOT / "state" / "daily.json"; st = jload(ds, {"i": 0})
+    today = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))
+    if st.get("last") == today and not DRY:
+        print("[daily] already posted today"); return
     tip = tips[st["i"] % len(tips)]
     data = dict(tip, category="tips", when=poster.today_hi(), src="Uttarakhand Shiksha Update")
     png = PUB / f"tip_{st['i']}.png"
@@ -166,7 +172,10 @@ def daily():
     cap = f"{tip['headline']} ✅\n\n" + "\n".join(f"{i+1}. {l[0]}" for i, l in enumerate(tip['list'])) + \
           "\n\nSave करें और दोस्तों को भेजें 📲\n🔔 Follow: @ukshikshaupdate\n" + " ".join(tip.get("hashtags", ["#UttarakhandStudents", "#StudyTips"]))
     post_poster(png, cap)
-    st["i"] += 1; jsave(ds, st); log(kind="daily_tip", headline=tip["headline"])
+    st["i"] += 1
+    if not DRY:
+        st["last"] = today
+    jsave(ds, st); log(kind="daily_tip", headline=tip["headline"])
 
 
 def manual():

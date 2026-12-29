@@ -5,7 +5,8 @@ import base64, json, os, re, time
 import requests
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+MODELS = list(dict.fromkeys([MODEL, "gemini-flash-latest", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"]))
 
 PROMPT = """You write for "Uttarakhand Shiksha Update", a news channel for Uttarakhand students and parents.
 Read the OFFICIAL notice attached (from: {source}; link text: "{title}").
@@ -35,17 +36,26 @@ Return ONLY JSON:
 }}"""
 
 
-def _post(parts, temperature=0.2, tries=3):
+def _post(parts, temperature=0.2, tries=2):
     key = os.environ["GEMINI_API_KEY"]
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
-    for i in range(tries):
-        r = requests.post(API.format(m=MODEL, k=key), json=body, timeout=120)
-        if r.status_code == 200:
-            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            return json.loads(re.sub(r"^```json|```$", "", txt.strip()))
-        print(f"[gemini] {r.status_code} {r.text[:200]}")
-        time.sleep(10 * (i + 1))
+    for m in MODELS:
+        for i in range(tries):
+            try:
+                r = requests.post(API.format(m=m, k=key), json=body, timeout=150)
+            except requests.RequestException as e:
+                print(f"[gemini] {m} request error {e}"); time.sleep(8); continue
+            if r.status_code == 200:
+                try:
+                    txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    return json.loads(re.sub(r"^```json|```$", "", txt.strip()))
+                except Exception as e:
+                    print(f"[gemini] {m} bad reply {e}: {r.text[:200]}"); time.sleep(5); continue
+            print(f"[gemini] {m} {r.status_code} {r.text[:200]}")
+            if r.status_code in (400, 403, 404):
+                break  # model gone / not allowed: next model
+            time.sleep(20 * (i + 1) if r.status_code == 429 else 8)
     raise RuntimeError("gemini failed")
 
 

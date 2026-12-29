@@ -1,7 +1,5 @@
 name: "UK Shiksha: watch notices"
 on:
-  schedule:
-    - cron: "7,37 * * * *"   # every 30 min
   workflow_dispatch:
     inputs:
       dry_run:

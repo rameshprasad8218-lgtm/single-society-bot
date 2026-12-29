@@ -1,0 +1,59 @@
+"""Always-on runner for GitHub Actions (GitHub's own cron often skips runs).
+One job runs ~5h40m: checks notices every 30 min, posts the daily tip once a day after 8:30 IST,
+saves state to the repo after every round, then starts the next runner job itself."""
+import os, subprocess, time, traceback
+
+import requests
+
+from . import main
+
+LIMIT = float(os.getenv("RUNNER_HOURS", "5.6")) * 3600
+EVERY = int(os.getenv("RUNNER_EVERY_MIN", "30")) * 60
+START = time.time()
+
+
+def ist_now():
+    return time.gmtime(time.time() + 19800)
+
+
+def save(msg):
+    sh = lambda *a: subprocess.run(a, cwd=main.ROOT.parent, capture_output=True, text=True)
+    sh("git", "add", "uk-shiksha/state", "uk-shiksha/public")
+    if sh("git", "commit", "-qm", msg).returncode != 0:
+        return
+    for _ in range(4):
+        sh("git", "pull", "--rebase", "-q")
+        if sh("git", "push", "-q").returncode == 0:
+            return
+        time.sleep(5)
+
+
+def next_runner():
+    repo, tok = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_TOKEN")
+    if not (repo and tok):
+        return
+    r = requests.post(f"https://api.github.com/repos/{repo}/actions/workflows/uks-runner.yml/dispatches",
+                      headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
+                      json={"ref": "main"}, timeout=30)
+    print("[runner] next runner:", r.status_code, r.text[:200])
+
+
+def main_loop():
+    while True:
+        t0 = time.time()
+        for name, fn in (("watch", main.watch), ("daily", main.daily)):
+            if name == "daily" and (ist_now().tm_hour, ist_now().tm_min) < (8, 30):
+                continue
+            try:
+                fn()
+            except Exception:
+                traceback.print_exc()
+        save("uk-shiksha runner " + time.strftime("%F_%H%M", ist_now()))
+        if time.time() - START + EVERY > LIMIT:
+            break
+        time.sleep(max(60, EVERY - (time.time() - t0)))
+    next_runner()
+
+
+if __name__ == "__main__":
+    main_loop()

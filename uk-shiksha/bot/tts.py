@@ -8,6 +8,7 @@ import requests
 
 SR = 24000
 GEMINI_TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+TTS_MODELS = list(dict.fromkeys([GEMINI_TTS_MODEL, "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts", "gemini-2.5-flash-lite-preview-tts"]))
 GEMINI_VOICE = os.getenv("GEMINI_VOICE", "Kore")
 STYLE = os.getenv("VOICE_STYLE", "Read this like a friendly, energetic Hindi news presenter for students. "
                   "Clear, natural pace, small pause at commas:")
@@ -16,7 +17,7 @@ STYLE = os.getenv("VOICE_STYLE", "Read this like a friendly, energetic Hindi new
 def _gemini(text):
     key = os.environ["GEMINI_API_KEY"]
     prompts = [f"{STYLE} {text}", f"Say in Hindi, clearly and cheerfully: {text}", text]
-    models = [GEMINI_TTS_MODEL, GEMINI_TTS_MODEL, "gemini-2.5-pro-preview-tts", GEMINI_TTS_MODEL, GEMINI_TTS_MODEL]
+    models = [m for m in TTS_MODELS for _ in (0, 1)]
     for i, model in enumerate(models):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
         body = {"contents": [{"parts": [{"text": prompts[i % len(prompts)]}]}],

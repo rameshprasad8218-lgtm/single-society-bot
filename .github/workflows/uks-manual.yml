@@ -1,11 +1,14 @@
 name: "UK Shiksha: post now (manual)"
 on:
+  push:
+    branches: [main]
+    paths: ["uk-shiksha/content/manual.json"]
   workflow_dispatch:
     inputs:
       dry_run:
         description: "1 = sirf mere Telegram pe bhejo (test)"
         default: "0"
-concurrency: { group: uk-shiksha, cancel-in-progress: false }
+concurrency: { group: uks-manual, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
   run:

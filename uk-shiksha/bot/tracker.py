@@ -35,7 +35,17 @@ def save_state(st):
 
 
 def key_of(href):
-    return hashlib.sha1(href.strip().encode()).hexdigest()[:16]
+    u = href.strip()
+    if "X-Amz-" in u or "amazonaws.com" in u:
+        u = u.split("?", 1)[0]  # signed links get a new query every visit
+    return hashlib.sha1(u.encode()).hexdigest()[:16]
+
+
+def unsee(item):
+    """Put a notice back so the next round tries it again (e.g. AI was down)."""
+    st = load_state(); keys = st["sources"].get(item["source"], [])
+    if item["id"] in keys:
+        keys.remove(item["id"]); save_state(st)
 
 
 def collect_links(page, src):
