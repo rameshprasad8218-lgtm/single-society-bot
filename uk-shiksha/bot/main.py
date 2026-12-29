@@ -2,12 +2,12 @@
   python -m bot.main watch   -> every 30 min: approvals + new official notices -> posters (+ video for big news)
   python -m bot.main daily   -> once a day: one evergreen tips poster from content/tips.json
 Set DRY_RUN=1 to send everything only to your own Telegram chat (nothing public)."""
-import json, os, sys, time, traceback
+import json, os, re, sys, time, traceback
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from . import gemini, poster, publish, tracker, video
+from . import gemini, news, poster, publish, tracker, video
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"; PUB.mkdir(exist_ok=True)
@@ -213,6 +213,51 @@ def daily(slot="am"):
     jsave(ds, st); log(kind="daily_tip", slot=slot, headline=tip["headline"], video=made_video)
 
 
+def hourly():
+    """One fresh post per hour (7 AM-10 PM IST): newest real Uttarakhand education news, else an explainer.
+    Poster + voiced Short, posted everywhere that is connected."""
+    if not (E("TELEGRAM_BOT_TOKEN") and CHANNEL):
+        return
+    hs = ROOT / "state" / "hourly.json"; st = jload(hs, {"keys": [], "heads": [], "topic": 0, "last": ""})
+    now = time.gmtime(time.time() + 19800); slot = time.strftime("%Y-%m-%d %H", now)
+    if st["last"] == slot or not (7 <= now.tm_hour <= 22):
+        return
+    info, used_topic = news.next_update(st["keys"], st["heads"], st["topic"])
+    if not info:
+        print("[hourly] nothing found this hour"); return
+    hid = re.sub(r"[^a-z0-9-]", "", (info.get("key") or "x").lower())[:40] + time.strftime("-%m%d%H", now)
+    src = info.get("source_name") or "Uttarakhand Shiksha Update"
+    data = dict(info, when=poster.today_hi(), src=src, stamp="LATEST NEWS" if info.get("kind") == "news" else "KNOW MORE")
+    png = PUB / f"{hid}.png"; mp4 = PUB / f"{hid}.mp4"
+    tags = " ".join(info.get("hashtags", [])[:5])
+    cap = f"{info.get('caption', info['headline'])}\n\n🔗 Source: {src}\n\n{tags}\n🔔 Follow: @ukshikshaupdate"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=["--disable-dev-shm-usage"])
+        poster.render(b, data, png)
+        made = False
+        if info.get("script"):
+            try:
+                video.build(b, info, mp4, ROOT / "work" / hid); made = True
+            except Exception:
+                traceback.print_exc()
+        b.close()
+    post_poster(png, cap)
+    if made:
+        sent = publish.tg_video(CHANNEL, mp4, cap)
+        entry = {"public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,
+                 "yt_title": f"{info['headline']} | {info.get('short', 'Uttarakhand')} #shorts"[:95],
+                 "yt_desc": cap + "\n\nUttarakhand के हर school और university का update सबसे पहले 🔔 Subscribe करें\nTelegram: t.me/ukshikshaupdate",
+                 "yt_tags": [info.get("short", ""), "Uttarakhand news", "UK Board", "Uttarakhand university", "exam update",
+                             "Uttarakhand Shiksha Update"] + [h.strip("#") for h in info.get("hashtags", [])]}
+        if not DRY:
+            publish_video(entry, tg=False)
+    st["last"] = slot; st["keys"] = (st["keys"] + [info.get("key", hid)])[-200:]
+    st["heads"] = (st["heads"] + [info["headline"]])[-200:]
+    if used_topic:
+        st["topic"] += 1
+    jsave(hs, st); log(kind="hourly", headline=info["headline"], news=info.get("kind"), video=made)
+
+
 def manual():
     """Post a hand-written item from content/manual.json right now: poster + voiced video, straight to the channel."""
     m = json.loads((ROOT / "content" / "manual.json").read_text(encoding="utf-8"))
@@ -237,4 +282,4 @@ def manual():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "watch"
-    {"watch": watch, "daily": daily, "manual": manual}[cmd](*sys.argv[2:])
+    {"watch": watch, "daily": daily, "manual": manual, "hourly": hourly}[cmd](*sys.argv[2:])

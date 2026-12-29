@@ -47,6 +47,7 @@ def main_loop():
             jobs.append(("daily am", main.daily, ("am",)))
         if hm >= (18, 30):
             jobs.append(("daily pm", main.daily, ("pm",)))
+        jobs.append(("hourly", main.hourly, ()))
         for name, fn, args in jobs:
             try:
                 fn(*args)
