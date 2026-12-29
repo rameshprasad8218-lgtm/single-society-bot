@@ -5,7 +5,7 @@ import os, subprocess, time, traceback
 
 import requests
 
-from . import main
+from . import growth, main
 
 LIMIT = float(os.getenv("RUNNER_HOURS", "5.6")) * 3600
 EVERY = int(os.getenv("RUNNER_EVERY_MIN", "30")) * 60
@@ -55,6 +55,7 @@ def main_loop():
         if hm >= (18, 30):
             jobs.append(("daily pm", main.daily, ("pm",)))
         jobs.append(("hourly", main.hourly, ()))
+        jobs.append(("growth", growth.tick, ()))
         for name, fn, args in jobs:
             try:
                 fn(*args)

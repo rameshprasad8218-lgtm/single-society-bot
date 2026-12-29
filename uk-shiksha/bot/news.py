@@ -124,7 +124,12 @@ def next_update(done_keys, done_heads, topic_i):
     Returns (info, used_topic)."""
     seen = set(done_keys)
     items = []
-    for q in QUERIES[topic_i % len(QUERIES):] + QUERIES[: topic_i % len(QUERIES)]:
+    try:
+        from . import growth
+        hot = growth.hot_queries(); themes = growth.hot_themes(); share = growth.tips_share()  # learned from competitors + our views
+    except Exception:
+        hot, themes, share = [], [], 0.5
+    for q in hot + QUERIES[topic_i % len(QUERIES):] + QUERIES[: topic_i % len(QUERIES)]:
         try:
             for it in _rss(q):
                 k = "n-" + hashlib.sha1(it["title"].lower().encode()).hexdigest()[:12]
@@ -146,7 +151,8 @@ def next_update(done_keys, done_heads, topic_i):
             return j, True
         done_keys.append(it["key"])  # not useful: don't look at it again
     try:
-        tip = gemini.fresh_tip(gemini.TIP_THEMES[topic_i % len(gemini.TIP_THEMES)], done_heads, with_script=True)
+        pool = themes + gemini.TIP_THEMES if themes and (topic_i % 10) < share * 10 else gemini.TIP_THEMES
+        tip = gemini.fresh_tip(pool[topic_i % len(pool)], done_heads, with_script=True)
         tip.update(kind="tips", category="tips", key="t-" + hashlib.sha1(tip["headline"].encode()).hexdigest()[:10],
                    short="Exam Tips", source_name="Uttarakhand Shiksha Update",
                    facts=[{"k": l[2] if len(l) > 2 else "✅", "v": l[0]} for l in tip["list"][:3]],

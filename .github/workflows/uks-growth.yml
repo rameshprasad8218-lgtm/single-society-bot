@@ -1,0 +1,47 @@
+name: UK Shiksha - growth test
+on:
+  push:
+    paths: ["uk-shiksha/content/growthtest.txt"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: uk-shiksha } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - name: Competitor radar + first report
+        env:
+          PUBLIC_PREFIX: "uk-shiksha/"
+          DRY_RUN: ${{ vars.UKS_DRY_RUN || '0' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_VIDEO: ${{ vars.UKS_AUTO_VIDEO || '0' }}
+          GEMINI_API_KEY: ${{ secrets.UKS_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: ${{ vars.UKS_GEMINI_VOICE || 'Kore' }}
+          ELEVENLABS_API_KEY: ${{ secrets.UKS_ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.UKS_ELEVENLABS_VOICE_ID }}
+          VOICE_ENGINE: ${{ vars.UKS_VOICE_ENGINE || 'gemini' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.UKS_TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.UKS_TELEGRAM_CHANNEL }}
+          TELEGRAM_OWNER_CHAT: ${{ vars.UKS_TELEGRAM_OWNER_CHAT }}
+          UPLIKA_API_KEY: ${{ secrets.UKS_UPLIKA_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.UKS_YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.UKS_YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.UKS_YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ vars.UKS_IG_USER_ID }}
+          META_TOKEN: ${{ secrets.UKS_META_TOKEN }}
+          FB_PAGE_ID: ${{ vars.UKS_FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.UKS_FB_PAGE_TOKEN }}
+        run: |
+          python -c "
+          from bot import growth
+          g = growth._load(); vids = growth.discover(g) + growth.track(g)
+          growth.learn_topics(g, list({v['id']: v for v in vids}.values())); growth.own(g)
+          g['last_track'] = growth.today(); growth._save(g); growth.report(g)
+          print(len(vids), g.get('queries'))"
+      - run: |
+          git config user.name uks-bot; git config user.email bot@users.noreply.github.com
+          git add state/growth.json; git commit -qm "growth: first radar" && git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main || true

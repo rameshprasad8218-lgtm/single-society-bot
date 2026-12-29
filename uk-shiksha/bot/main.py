@@ -73,8 +73,11 @@ def publish_video(p, tg=True):
         yq = {"day": day, "n": 0}
     if yq["n"] < int(E("YT_DAILY_MAX", "5")):
         try:
-            if publish.youtube_upload(local, p["yt_title"], p["yt_desc"], p["yt_tags"]):
+            vid = publish.youtube_upload(local, p["yt_title"], p["yt_desc"], p["yt_tags"])
+            if vid:
                 yq["n"] += 1
+                from . import growth
+                growth.after_upload(vid, p["yt_title"], p.get("kind") or ("tips" if "Tips" in p["yt_title"] else "news"))
         except Exception as e:
             print("[youtube] upload failed:", e)
         jsave(ys, yq)
@@ -115,7 +118,7 @@ def make_video(browser, info, item):
     tags = [item["short"], "Uttarakhand news", "UK Board", "Uttarakhand university", "exam update", "result",
             "Uttarakhand Shiksha Update"] + [h.strip("#") for h in info.get("hashtags", [])]
     cap = caption_of(info, item)
-    entry = {"public": f"public/{out.name}", "yt_title": title, "yt_desc": desc, "yt_tags": tags, "caption": cap}
+    entry = {"kind": "notice", "public": f"public/{out.name}", "yt_title": title, "yt_desc": desc, "yt_tags": tags, "caption": cap}
     if AUTO_VIDEO and not DRY:
         sent = publish.tg_video(CHANNEL, out, cap)
         entry["file_id"] = sent["video"]["file_id"] if sent else None
@@ -205,7 +208,7 @@ def daily(slot="am"):
                 video.build(b, info, mp4, ROOT / "work" / tid)
                 cap = _tip_caption(tip)
                 sent = publish.tg_video(CHANNEL, mp4, cap)
-                entry = {"public": f"public/{mp4.name}", "caption": cap,
+                entry = {"kind": "tips", "public": f"public/{mp4.name}", "caption": cap,
                          "yt_title": f"{tip['headline']} | Exam Tips #shorts",
                          "yt_desc": cap + "\n\nUttarakhand के हर school और university का update सबसे पहले 🔔 Subscribe करें\nTelegram: t.me/ukshikshaupdate",
                          "yt_tags": ["Uttarakhand students", "UK Board", "exam tips", "study tips", "Uttarakhand Shiksha Update"] +
@@ -257,7 +260,7 @@ def hourly():
     post_poster(png, cap)  # every poster goes to Insta too, like Telegram
     if made:
         sent = publish.tg_video(CHANNEL, mp4, cap)
-        entry = {"public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,
+        entry = {"kind": "tips" if info.get("kind") == "tips" else "news", "public": f"public/{mp4.name}", "caption": cap, "file_id": sent["video"]["file_id"] if sent else None,
                  "yt_title": f"{info['headline']} | {info.get('short', 'Uttarakhand')} #shorts"[:95],
                  "yt_desc": cap + "\n\nUttarakhand के हर school और university का update सबसे पहले 🔔 Subscribe करें\nTelegram: t.me/ukshikshaupdate",
                  "yt_tags": [info.get("short", ""), "Uttarakhand news", "UK Board", "Uttarakhand university", "exam update",
