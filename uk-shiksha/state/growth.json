@@ -1,5 +1,5 @@
 {
- "search_i": 3,
+ "search_i": 6,
  "kind_avg": {
   "tips": 0.0,
   "news": 62.5
@@ -39,5 +39,183 @@
   ],
   "tg_members": 2,
   "ig_followers": null
- }
+ },
+ "competitors": {
+  "UCwW4t3QVaq5Zic9zOAhgpAA": {
+   "name": "Target Victory ",
+   "hits": 5,
+   "subs": 21500,
+   "videos": 1033
+  },
+  "UCbsvtb6XHzuvGSgdJf8ttPQ": {
+   "name": "Total Mathematics",
+   "hits": 4,
+   "subs": 11900,
+   "videos": 1171
+  },
+  "UCKpMufwNUhRUfokRIV2J8RQ": {
+   "name": "Kamboz Sir",
+   "hits": 3,
+   "subs": 81400,
+   "videos": 3224
+  },
+  "UC9sNUMF-OACwsuACCW2O8Mg": {
+   "name": "U.T.K. EDUCATION",
+   "hits": 2,
+   "subs": 11400,
+   "videos": 461
+  },
+  "UCSz5jqIEz0HD0wmC1L9uh_w": {
+   "name": "RunWithPal",
+   "hits": 2,
+   "subs": 502,
+   "videos": 291
+  },
+  "UCuzS3rPQAYqHcLWqOFuY0pw": {
+   "name": "News 24",
+   "hits": 1,
+   "subs": 27700000,
+   "videos": 538714,
+   "miss": 1
+  },
+  "UCvcHEW-Z4DpDtNNhhGjvniA": {
+   "name": "Tech In Gyan",
+   "hits": 1,
+   "subs": 6570,
+   "videos": 545
+  },
+  "UCBJBjWB5u5gyz_1WsBsv0-Q": {
+   "name": "joshii-19",
+   "hits": 1,
+   "subs": 3,
+   "videos": 8
+  },
+  "UCECgIb3_cqL8L4cf7VxY9Gg": {
+   "name": "Devbhoomi Darshan",
+   "hits": 1,
+   "subs": 238000,
+   "videos": 4019
+  },
+  "UC_xUAp52lBtm18ZM1dG-ECg": {
+   "name": "UK 24 NEWS",
+   "hits": 1,
+   "subs": 206000,
+   "videos": 8652
+  },
+  "UC_Bk6AzuCOycjXl4ptsEY9w": {
+   "name": "Ayush Academy",
+   "hits": 1,
+   "subs": 17900,
+   "videos": 2820
+  },
+  "UChkJvlawM7CEMxRnvLSwqPg": {
+   "name": "Rai Shumari",
+   "hits": 1,
+   "subs": 268000,
+   "videos": 7287,
+   "miss": 1
+  },
+  "UCDw4NWtWRMhYB2TKVTV3i0A": {
+   "name": "NCERT BOOKS CHANNEL",
+   "hits": 1
+  },
+  "UCCX77u8RWUSPXygsk6NIWWw": {
+   "name": "Sarkaari Hut",
+   "hits": 1
+  },
+  "UCUoFq25Yq4o2ibbKj7gzQGg": {
+   "name": "DoorstepTutor (NEET, JEE, IMO, NSO, NTSE...)",
+   "hits": 1
+  }
+ },
+ "last_discover": "2026-12-29",
+ "hot": [
+  {
+   "title": "Kotdwara Uttarakhand: इंटरनेट पर फिर छाए Mohammad Deepak, \"हिंदू नाम हटा सकता हूं...\"",
+   "channel": "News 24",
+   "views": 450201,
+   "vph": 10525.8,
+   "id": "fHRgHzPnTPc"
+  },
+  {
+   "title": "उत्तराखंड बोर्ड परीक्षार्थियों के लिए आई बड़े झटके की खबर..||Uttarakhand board Exam 2027|",
+   "channel": "Devbhoomi Darshan",
+   "views": 16539,
+   "vph": 396.2,
+   "id": "-lVBRSZ91X8"
+  },
+  {
+   "title": "उत्तराखंड: कक्षा 5 की छात्रा ने कर दिया कमाल छा गई पूरे देशभर में..Uttarakhand Harshika rikhari yoga",
+   "channel": "Devbhoomi Darshan",
+   "views": 15434,
+   "vph": 235.4,
+   "id": "uo8azAWL4Ro"
+  },
+  {
+   "title": "उत्तराखंड स्वास्थ्य विभाग में नई भर्ती का विज्ञापन जारी, बहुत बहुत बधाई सभी को ",
+   "channel": "Ayush Academy",
+   "views": 3528,
+   "vph": 127.6,
+   "id": "3GQFYodklX8"
+  },
+  {
+   "title": "UK Board Exam 2026-27 | Class 10 Science Board Exam Special 🔥 | Most Important Questions | Part 10 |",
+   "channel": "Kamboz Sir",
+   "views": 455,
+   "vph": 100.7,
+   "id": "2-f94xF5I6w"
+  },
+  {
+   "title": "UK Board Exam 2026-27 Class 12 Physics 🔥 Board Exam Special | मचा दो तबाही | Part 10",
+   "channel": "Kamboz Sir",
+   "views": 462,
+   "vph": 90.0,
+   "id": "8Odl1ZRUAXM"
+  },
+  {
+   "title": "उत्तराखंड विशेष शिक्षक पात्रता परीक्षा 22 अप्रैल 2027 को परीक्षा तिथि खुशखबरी latest New updates",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 3659,
+   "vph": 87.6,
+   "id": "pim_8EjEVZE"
+  },
+  {
+   "title": "\"PCMB\" students can relate 😭|#relatable #pcmb #studentrelatable",
+   "channel": "RunWithPal",
+   "views": 8679,
+   "vph": 74.7,
+   "id": "YIdlR7cAs_s"
+  },
+  {
+   "title": "28 दिसंबर उत्तराखंड समाचार | UKPSC लोअर PCS परीक्षा संपन्न | बारिश-बर्फबारी अलर्ट | बड़ी खबरें",
+   "channel": "UK 24 NEWS",
+   "views": 1905,
+   "vph": 72.2,
+   "id": "VAk4JtnrYQQ"
+  },
+  {
+   "title": "उत्तराखंड स्वास्थ्य विभाग Nursing Officer भर्ती की Documents Verification लिस्ट जारी ",
+   "channel": "Ayush Academy",
+   "views": 6669,
+   "vph": 70.5,
+   "id": "lbK6CodAM-M"
+  }
+ ],
+ "queries": [
+  "Uttarakhand board exam 2027 important questions",
+  "UKSSSC and UKPSC recruitment updates Uttarakhand",
+  "Uttarakhand health department nursing officer merit list",
+  "Kumaun University tablet scheme 2026",
+  "Uttarakhand special educator TET exam date 2027",
+  "UK Board class 12 pre board paper pattern"
+ ],
+ "themes": [
+  "Focus on high weightage questions for UK board exam prep",
+  "Practice pre-board paper patterns for class 12 chemistry and physics",
+  "Stay updated on upcoming government job notifications in Uttarakhand",
+  "Utilize scholarship and tablet distribution schemes effectively",
+  "Revise crucial science and political science concepts through live tests"
+ ],
+ "insight": "Uttarakhand students are heavily engaging with board exam preparation tips, important questions, and the latest government job recruitment updates.",
+ "last_track": "2026-12-29"
 }
