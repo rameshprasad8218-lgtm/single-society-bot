@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths: [".github/workflows/uks-runner.yml"]
-concurrency: { group: uks-runner, cancel-in-progress: false }
+concurrency: { group: uks-runner, cancel-in-progress: true }
 permissions: { contents: write, actions: write }
 jobs:
   run:
