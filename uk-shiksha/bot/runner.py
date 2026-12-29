@@ -17,14 +17,21 @@ def ist_now():
 
 
 def save(msg):
-    sh = lambda *a: subprocess.run(a, cwd=main.ROOT.parent, capture_output=True, text=True)
-    sh("git", "add", "uk-shiksha/state", "uk-shiksha/public")
+    def sh(*a):
+        r = subprocess.run(a, cwd=main.ROOT.parent, capture_output=True, text=True)
+        if r.returncode:
+            print("[runner]", " ".join(a[:3]), "->", r.returncode, (r.stdout + r.stderr)[-400:])
+        return r
+    sh("git", "add", "-A", "uk-shiksha/state", "uk-shiksha/public")
+    if sh("git", "diff", "--cached", "--quiet").returncode == 0:
+        print("[runner] nothing to save"); return
     if sh("git", "commit", "-qm", msg).returncode != 0:
         return
-    for _ in range(4):
-        sh("git", "pull", "--rebase", "-q")
-        if sh("git", "push", "-q").returncode == 0:
-            return
+    for _ in range(5):
+        if sh("git", "pull", "--rebase", "-X", "theirs", "-q", "origin", "main").returncode != 0:
+            sh("git", "rebase", "--abort")
+        if sh("git", "push", "-q", "origin", "HEAD:main").returncode == 0:
+            print("[runner] saved"); return
         time.sleep(5)
 
 

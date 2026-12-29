@@ -1,7 +1,7 @@
 name: "UK Shiksha: runner (always on)"
 on:
   schedule:
-    - cron: "23 */2 * * *"   # wake-up backup if the chain ever stops
+    - cron: "23 */2 * * *"   # wake-up backup if the chain ever stops (v2)
   workflow_dispatch:
   push:
     branches: [main]
