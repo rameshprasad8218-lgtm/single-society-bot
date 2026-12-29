@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- NRC news poster 1080x1350 (Insta/FB 4:5). window.POSTER = {tag, headline, highlight, facts:[{k,v}], tip, source, date, mood, accent} -->
+<style>
+@font-face{font-family:'Baloo 2';src:url('../../uk-shiksha/templates/fonts/Baloo2.ttf');font-weight:400 800}
+@font-face{font-family:Hind;src:url('../../uk-shiksha/templates/fonts/Hind-Bold.ttf');font-weight:700}
+html,body{margin:0}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="chars.js"></script>
+<script>
+const P = window.POSTER || {tag:'TRUCK KHABAR',headline:'1 जनवरी से Truck का नया Brake Test',highlight:'नया Brake Test',facts:[{k:'कब से',v:'1 Jan 2027'},{k:'किसके लिए',v:'नए truck models'},{k:'फायदा',v:'घाट पर brake fail कम'}],tip:'लंबी ढलान पर low gear + exhaust brake',source:'The Hindu',date:'29 Dec 2026',accent:0};
+const g = document.getElementById('c').getContext('2d'), W = 1080, H = 1350, INK = '#1E130C';
+const THEMES = [['#FFD23F','#FF9F1C','#C1121F'],['#8ED1F2','#4EA8DE','#E63946'],['#B8F2C9','#5CC8A8','#D00000'],['#FFC6A5','#FF7B54','#1D3557'],['#E0C3FC','#A28BF5','#C1121F']];
+const T = THEMES[(P.accent || 0) % THEMES.length];
+function paper(fn, fill, sh = 14) { g.save(); g.translate(sh * .5, sh); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); fn(); g.fill(); g.restore();
+  g.beginPath(); fn(); g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(30,19,12,.35)'; g.stroke(); }
+function wrap(text, maxW, font) { g.font = font; const words = text.split(/\s+/); const lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+function draw() {
+  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, T[0]); grd.addColorStop(1, T[1]); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  // paper road band + truck at the bottom
+  paper(() => g.rect(-20, 1150, W + 40, 260), '#3b3b44', 10);
+  g.fillStyle = '#F5C43C'; for (let x = 20; x < W; x += 200) g.fillRect(x, 1240, 100, 12);
+  window.drawTruck(g, 30, 1262, .46, { roll: .4 });
+  // caution tape tag
+  g.save(); g.translate(540, 120); g.rotate(-.03);
+  paper(() => g.rect(-560, -52, 1120, 104), '#F5C43C', 10);
+  g.fillStyle = INK; for (let x = -560; x < 560; x += 70) { g.beginPath(); g.moveTo(x, -52); g.lineTo(x + 34, -52); g.lineTo(x - 6, 52); g.lineTo(x - 40, 52); g.fill(); }
+  g.font = '800 62px "Baloo 2"'; const tw = g.measureText(P.tag).width + 60; paper(() => g.roundRect(-tw / 2, -44, tw, 88, 10), '#FFFDF2', 6);
+  g.fillStyle = T[2]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.tag, 0, 4); g.restore();
+  // headline card
+  const hl = wrap(P.headline, 900, '700 92px Hind'); const hh = hl.length * 110 + 40;
+  g.save(); g.translate(0, 0); paper(() => g.roundRect(60, 220, 960, hh, 24), '#FFFDF6', 18);
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '700 92px Hind';
+  hl.forEach((ln, i) => { let x = 100; const y = 250 + i * 110;
+    for (const w of ln.split(' ')) { const on = P.highlight && P.highlight.split(' ').includes(w); g.fillStyle = on ? T[2] : INK; g.fillText(w + ' ', x, y); x += g.measureText(w + ' ').width; } });
+  g.restore();
+  // fact rows
+  let y = 220 + hh + 40;
+  (P.facts || []).slice(0, 3).forEach((f, i) => {
+    paper(() => g.roundRect(60, y, 640, 108, 18), i % 2 ? '#FFF3D6' : '#FFFFFF', 10);
+    g.fillStyle = T[2]; g.font = '700 38px Hind'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(f.k, 90, y + 54);
+    g.fillStyle = INK; g.font = '700 44px Hind'; const kw = Math.max(200, g.measureText(f.k).width * 38 / 44 + 40);
+    let v = f.v; while (g.measureText(v).width > 600 - kw && v.length > 4) v = v.slice(0, -2) + '…';
+    g.fillText(v, 90 + kw, y + 56); y += 128; });
+  // tip ribbon
+  if (P.tip) { const tl = wrap('💡 ' + P.tip, 600, '700 40px Hind');
+    paper(() => g.roundRect(60, y + 6, 640, tl.length * 52 + 36, 18), INK, 10);
+    g.fillStyle = '#FFD23F'; g.font = '700 40px Hind'; g.textBaseline = 'top'; tl.forEach((l, i) => g.fillText(l, 90, y + 24 + i * 52)); }
+  // Ramesh on the right, behind a paper crate
+  window.drawRamesh(g, 880, 1080, .62, { t: 0, mouth: .3, dir: -1, look: -.6, brow: P.mood === 'serious' ? 1 : 0, arm: 'none', smile: .5 });
+  paper(() => g.roundRect(730, 1000, 320, 120, 12), '#B07A4A', 10);
+  g.fillStyle = '#FFE7A8'; g.font = '800 34px "Baloo 2"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RAMESH BHAI', 890, 1060);
+  // footer
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 64, W, 64);
+  g.font = '700 30px Hind'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(`स्रोत: ${P.source || ''}  •  ${P.date || ''}`, 30, H - 32);
+  g.textAlign = 'right'; g.font = '800 32px "Baloo 2"'; g.fillStyle = '#F5C43C'; g.fillText('NARAYAN ROAD CARRIERS', W - 30, H - 32);
+}
+document.fonts.load('700 40px Hind').then(() => document.fonts.load('800 40px "Baloo 2"')).then(() => { draw(); document.title = 'READY'; });
+</script></body></html>

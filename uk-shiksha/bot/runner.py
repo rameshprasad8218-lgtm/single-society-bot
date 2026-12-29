@@ -46,11 +46,11 @@ def next_runner():
 
 
 def _nrc_tick():
-    """Narayan Road Carriers: one new papercut Short per round until today's 3 are scheduled."""
+    """Narayan Road Carriers: one pan-India trucker news poster every 30 minutes (Insta + FB)."""
     import sys
     sys.path.insert(0, str(main.ROOT.parent / "nrc"))
-    from nrcbot import make
-    make.tick()
+    from nrcbot import posters
+    posters.tick()
 
 
 def main_loop():
@@ -64,7 +64,7 @@ def main_loop():
             jobs.append(("daily pm", main.daily, ("pm",)))
         jobs.append(("hourly", main.hourly, ()))
         jobs.append(("engage", engage.tick, ()))
-        jobs.append(("truck channel", _nrc_tick, ()))
+        jobs.insert(0, ("truck posters", _nrc_tick, ()))
         jobs.append(("growth", growth.tick, ()))
         for name, fn, args in jobs:
             try:
