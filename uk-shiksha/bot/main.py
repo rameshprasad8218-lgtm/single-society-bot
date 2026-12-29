@@ -65,7 +65,18 @@ def publish_video(p, tg=True):
     local = ROOT / p["public"]
     if not local.exists():
         publish.tg_download(p["file_id"], local)
-    publish.youtube_upload(local, p["yt_title"], p["yt_desc"], p["yt_tags"])
+    # YouTube API free quota = ~6 uploads/day: keep 5 for the day's best videos
+    ys = ROOT / "state" / "yt.json"; yq = jload(ys, {})
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))
+    if yq.get("day") != day:
+        yq = {"day": day, "n": 0}
+    if yq["n"] < int(E("YT_DAILY_MAX", "5")):
+        try:
+            if publish.youtube_upload(local, p["yt_title"], p["yt_desc"], p["yt_tags"]):
+                yq["n"] += 1
+        except Exception as e:
+            print("[youtube] upload failed:", e)
+        jsave(ys, yq)
     publish.ig_reel(local, p["caption"])
     publish.fb_video(local, p["caption"])
 
