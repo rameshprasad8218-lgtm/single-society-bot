@@ -34,7 +34,9 @@
    "2b449db1267debfe",
    "ec0259882554308d",
    "682a9db73c0089b6",
-   "86c306a38a0c3c41"
+   "86c306a38a0c3c41",
+   "a743a2c9f8fc7a11",
+   "557f909dccfb53e6"
   ],
   "sdsuv": [
    "da23ad430f8982ac",
@@ -176,6 +178,36 @@
    "3632e24f15e82a50",
    "00b7b60da480ef16",
    "90f2a559f511485d"
+  ],
+  "kumaun": [
+   "f0547e44a09729c3",
+   "9b85ab291f1518cf",
+   "158b26280d9ec810",
+   "7bfa04f75cb35d2c",
+   "05c22df3225d7447",
+   "eebf431751d2e53f",
+   "c11984a332a93e40",
+   "c0309e9fdadd76ae",
+   "44b36dfcd4f6ad66",
+   "053e5d0dd5c59a07",
+   "ed9a7b37f6c7ca92",
+   "de5481e0c11d705a",
+   "b057e4732f13ecc6",
+   "470769a3d8d0649b"
+  ],
+  "kumaun_exam": [
+   "f0547e44a09729c3",
+   "7bfa04f75cb35d2c",
+   "b7d6d5838e2bb43e",
+   "4204388ce1a4a5b5",
+   "053e5d0dd5c59a07",
+   "28da8a5db3e7d2fc",
+   "e12dc7f528f7f8bb",
+   "bc33bcae4ce81950",
+   "ad59a20a3af7383d",
+   "20877bcb706912b7",
+   "d52f9f3e3a21a5de",
+   "e5953a00145d291e"
   ]
  },
  "items": {}
