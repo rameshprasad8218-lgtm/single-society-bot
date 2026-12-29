@@ -155,6 +155,8 @@ def learn_topics(g, vids):
     rows = "\n".join(f"- {v['title']} ({v['vph']}/h)" for v in top)
     try:
         j = gemini._post([{"text": LEARN.format(rows=rows)}], temperature=0.3)
+        if isinstance(j, list):
+            j = next((x for x in j if isinstance(x, dict)), {})
         names = {v["channel"].lower() for v in top}
         g["queries"] = [q for q in j.get("queries", [])[:6] if not any(n and n in q.lower() for n in names)]
         g["themes"] = j.get("themes", [])[:5]
