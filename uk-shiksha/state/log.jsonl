@@ -88,3 +88,13 @@
 {"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "err": "HTTPSConnectionPool(host='hnbgu.ac.in', port=443): Max retries exceeded with url: /index.php/admission-counseling (Caused by ConnectTimeoutError(<HTTPSConnection(host='hnbgu.ac.in', port=443) at 0x7fe8e701f290>, 'Connection to hnbgu.ac.in timed out. (connect timeout=60)'))", "t": "2026-12-30 06:39"}
 {"kind": "error", "url": "https://hnbgu.ac.in/sites/default/files/2026-12/Revised%20Date%20Sheet%20%28Odd%20Semester%29%202026.pdf", "err": "HTTPSConnectionPool(host='hnbgu.ac.in', port=443): Max retries exceeded with url: /sites/default/files/2026-12/Revised%20Date%20Sheet%20%28Odd%20Semester%29%202026.pdf (Caused by ConnectTimeoutError(<HTTPSConnection(host='hnbgu.ac.in', port=443) at 0x7fe8e6c002d0>, 'Connection to hnbgu.ac.in timed o", "t": "2026-12-30 06:40"}
 {"kind": "hourly", "headline": "SBI PO Final Result Out", "news": "news", "video": false, "t": "2026-12-30 06:52"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-prospectus", "headline": "HNB Garhwal University Admission Prospectus जारी", "t": "2026-12-30 07:00"}
+{"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-prospectus", "err": "gemini tts failed", "t": "2026-12-30 07:09"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-form", "headline": "HNBGU Admission Form जारी", "t": "2026-12-30 07:11"}
+{"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-form", "err": "gemini tts failed", "t": "2026-12-30 07:20"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "headline": "HNBGU ने जारी की Merit List", "t": "2026-12-30 07:22"}
+{"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "err": "gemini tts failed", "t": "2026-12-30 07:32"}
+{"kind": "error", "url": "https://hnbgu.ac.in/sites/default/files/2026-12/Revised%20Date%20Sheet%20%28Odd%20Semester%29%202026.pdf", "err": "HTTPSConnectionPool(host='hnbgu.ac.in', port=443): Max retries exceeded with url: /sites/default/files/2026-12/Revised%20Date%20Sheet%20%28Odd%20Semester%29%202026.pdf (Caused by ConnectTimeoutError(<HTTPSConnection(host='hnbgu.ac.in', port=443) at 0x7fe8e6e28f50>, 'Connection to hnbgu.ac.in timed o", "t": "2026-12-30 07:33"}
+{"kind": "poster", "url": "https://uou.ac.in/announcement/2026/12/6868", "headline": "M.A Music Workshop Schedule जारी", "t": "2026-12-30 07:35"}
+{"kind": "error", "url": "https://uou.ac.in/announcement/2026/12/6868", "err": "gemini tts failed", "t": "2026-12-30 07:44"}
+{"kind": "hourly", "headline": "पढ़ाई में Phone Control के 5 तरीके", "news": "tips", "video": false, "t": "2026-12-30 08:02"}
