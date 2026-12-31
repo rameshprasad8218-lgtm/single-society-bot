@@ -167,3 +167,7 @@
 {"kind": "hourly", "headline": "दो दिन बंद रहेंगे स्कूल कॉलेज", "news": "news", "video": false, "t": "2026-12-31 17:05"}
 {"kind": "daily_tip", "slot": "am", "headline": "Admit Card के लिए 5 जरूरी बातें", "video": false, "t": "2026-12-31 18:35"}
 {"kind": "daily_tip", "slot": "pm", "headline": "उत्तराखंड स्कॉलरशिप के 5 जरूरी नियम", "video": false, "t": "2026-12-31 18:51"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-prospectus", "headline": "HNB Garhwal University Admission Prospectus जारी", "t": "2026-12-31 20:05"}
+{"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-prospectus", "err": "gemini tts failed", "t": "2026-12-31 20:14"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "headline": "HNBGU Merit List और Counseling Notice जारी", "t": "2026-12-31 20:16"}
+{"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "err": "gemini tts failed", "t": "2026-12-31 20:25"}
