@@ -1,8 +1,8 @@
 {
  "search_i": 6,
  "kind_avg": {
-  "news": 115.0,
-  "tips": 100.7
+  "news": 80.6,
+  "tips": 102.7
  },
  "history": {
   "2026-12-29": {
@@ -18,28 +18,35 @@
    "yt_videos": 7,
    "tg_members": 2,
    "ig_followers": null
+  },
+  "2026-12-31": {
+   "yt_subs": 2,
+   "yt_views": 911,
+   "yt_videos": 11,
+   "tg_members": 2,
+   "ig_followers": null
   }
  },
  "own": {
   "yt_subs": 2,
-  "yt_views": 385,
-  "yt_videos": 7,
+  "yt_views": 911,
+  "yt_videos": 11,
   "top": [
    {
     "title": "CBSE Class 12 master timetable | CBSE Board #shorts",
-    "views": 311,
+    "views": 329,
     "likes": 2,
     "id": "P3uYU_43Kdg"
    },
    {
     "title": "Semester Exam के 5 असरदार Tips | Exam Tips #shorts",
-    "views": 299,
+    "views": 303,
     "likes": 2,
     "id": "C0ezeaO9-jE"
    },
    {
     "title": "UK Board 2027: Exam 22 फरवरी से शुरू! Date Sheet 📢 #shorts",
-    "views": 258,
+    "views": 277,
     "likes": 1,
     "id": "xiRH3udf_6g"
    }
@@ -64,7 +71,7 @@
    "name": "Kamboz Sir",
    "hits": 3,
    "subs": 81400,
-   "videos": 3225
+   "videos": 3229
   },
   "UC9sNUMF-OACwsuACCW2O8Mg": {
    "name": "U.T.K. EDUCATION",
@@ -77,13 +84,6 @@
    "hits": 2,
    "subs": 502,
    "videos": 292
-  },
-  "UCuzS3rPQAYqHcLWqOFuY0pw": {
-   "name": "News 24",
-   "hits": 1,
-   "subs": 27700000,
-   "videos": 538974,
-   "miss": 2
   },
   "UCvcHEW-Z4DpDtNNhhGjvniA": {
    "name": "Tech In Gyan",
@@ -100,27 +100,21 @@
   "UCECgIb3_cqL8L4cf7VxY9Gg": {
    "name": "Devbhoomi Darshan",
    "hits": 1,
-   "subs": 238000,
-   "videos": 4021
+   "subs": 239000,
+   "videos": 4024,
+   "miss": 1
   },
   "UC_xUAp52lBtm18ZM1dG-ECg": {
    "name": "UK 24 NEWS",
    "hits": 1,
    "subs": 206000,
-   "videos": 8653
+   "videos": 8656
   },
   "UC_Bk6AzuCOycjXl4ptsEY9w": {
    "name": "Ayush Academy",
    "hits": 1,
    "subs": 17900,
-   "videos": 2820
-  },
-  "UChkJvlawM7CEMxRnvLSwqPg": {
-   "name": "Rai Shumari",
-   "hits": 1,
-   "subs": 268000,
-   "videos": 7301,
-   "miss": 2
+   "videos": 2821
   },
   "UCDw4NWtWRMhYB2TKVTV3i0A": {
    "name": "NCERT BOOKS CHANNEL",
@@ -138,93 +132,93 @@
  "last_discover": "2026-12-29",
  "hot": [
   {
-   "title": "उत्तराखंड बोर्ड परीक्षार्थियों के लिए आई बड़े झटके की खबर..||Uttarakhand board Exam 2027|",
-   "channel": "Devbhoomi Darshan",
-   "views": 18112,
-   "vph": 307.9,
-   "id": "-lVBRSZ91X8"
-  },
-  {
    "title": "उत्तराखंड स्वास्थ्य विभाग में नई भर्ती का विज्ञापन जारी, बहुत बहुत बधाई सभी को ",
    "channel": "Ayush Academy",
-   "views": 4162,
-   "vph": 93.1,
+   "views": 4766,
+   "vph": 69.4,
    "id": "3GQFYodklX8"
+  },
+  {
+   "title": "40 Days Board Exam Strategy UK Board | Class 10th & 12th (PCM, PCB, Arts) Topper Plan",
+   "channel": "Target Victory ",
+   "views": 628,
+   "vph": 58.4,
+   "id": "B9NjOlAo7Ww"
   },
   {
    "title": "\"PCMB\" students can relate 😭|#relatable #pcmb #studentrelatable",
    "channel": "RunWithPal",
-   "views": 8714,
-   "vph": 65.4,
+   "views": 8756,
+   "vph": 55.7,
    "id": "YIdlR7cAs_s"
   },
   {
    "title": "उत्तराखंड स्वास्थ्य विभाग Nursing Officer भर्ती की Documents Verification लिस्ट जारी ",
    "channel": "Ayush Academy",
-   "views": 6826,
-   "vph": 61.1,
+   "views": 7028,
+   "vph": 51.8,
    "id": "lbK6CodAM-M"
   },
   {
-   "title": "UK Board Exam 2026-27 Class 12 Physics 🔥 Board Exam Special | मचा दो तबाही | Part 11 |",
+   "title": "🔥 MEGA LIVE TEST CHALLENGE 2027 🏆| Class 10 Science | Class 12 Physics & Political Science |",
    "channel": "Kamboz Sir",
-   "views": 378,
-   "vph": 58.4,
-   "id": "z0lQpknqoQ4"
-  },
-  {
-   "title": "Uttarakhand Govt Job New Vacancy Latest Update ",
-   "channel": "Ayush Academy",
-   "views": 1132,
-   "vph": 56.7,
-   "id": "0aNI3XYtark"
-  },
-  {
-   "title": "28 दिसंबर उत्तराखंड समाचार | UKPSC लोअर PCS परीक्षा संपन्न | बारिश-बर्फबारी अलर्ट | बड़ी खबरें",
-   "channel": "UK 24 NEWS",
-   "views": 1983,
-   "vph": 45.6,
-   "id": "VAk4JtnrYQQ"
-  },
-  {
-   "title": "Kuch crazy hone wala hai💀 #relatable #boardexam",
-   "channel": "RunWithPal",
-   "views": 1417,
-   "vph": 41.0,
-   "id": "nBbPC9HTm2U"
-  },
-  {
-   "title": "🔥 आज शाम 7 बजे MEGA LIVE TEST | Class 10 Science + Class 12 Physics & Political | UK Board 2026-27",
-   "channel": "Kamboz Sir",
-   "views": 1867,
-   "vph": 40.2,
-   "id": "-yVJ9lrgHRY"
+   "views": 526,
+   "vph": 42.7,
+   "id": "5X3ZEw11JVc"
   },
   {
    "title": "Class 12 Maths Most Important Question For Board Exam 2027 | Class 12 Maths",
    "channel": "U.T.K. EDUCATION",
-   "views": 3347,
-   "vph": 39.7,
+   "views": 3842,
+   "vph": 35.5,
    "id": "u-EEE66826Q"
+  },
+  {
+   "title": "Kumaun University Nainital | ₹10,000 Tablet सहायता योजना 2026-27 | आवेदन कैसे करें?",
+   "channel": "Tech In Gyan",
+   "views": 4515,
+   "vph": 33.5,
+   "id": "maA-_qmofM0"
+  },
+  {
+   "title": "28 दिसंबर उत्तराखंड समाचार | UKPSC लोअर PCS परीक्षा संपन्न | बारिश-बर्फबारी अलर्ट | बड़ी खबरें",
+   "channel": "UK 24 NEWS",
+   "views": 2011,
+   "vph": 29.8,
+   "id": "VAk4JtnrYQQ"
+  },
+  {
+   "title": "Uttarakhand Govt Job New Vacancy Latest Update ",
+   "channel": "Ayush Academy",
+   "views": 1289,
+   "vph": 29.3,
+   "id": "0aNI3XYtark"
+  },
+  {
+   "title": "UK Board Exam 2026-27 | Class 10 Science Board Exam Special 🔥 | Most Important Questions | Part 12 |",
+   "channel": "Kamboz Sir",
+   "views": 345,
+   "vph": 28.2,
+   "id": "dEpwFe3svJQ"
   }
  ],
  "queries": [
-  "Uttarakhand board exam 2027 news",
-  "Uttarakhand health department nursing officer vacancy",
-  "UKPSC lower PCS exam updates",
-  "Kumaun University tablet scheme 2027",
-  "UK board class 12 physics important questions",
-  "Uttarakhand government job notifications"
+  "Uttarakhand health department recruitment notification",
+  "UK Board class 10 and 12 exam strategy",
+  "Uttarakhand nursing officer document verification list",
+  "Kumaun University tablet scheme application",
+  "UKPSC lower PCS exam update Uttarakhand",
+  "UK Board class 12 important questions"
  ],
  "themes": [
-  "Focus on high-weightage derivations and numericals for Physics",
-  "Practice pre-board paper patterns for Chemistry and Maths",
-  "Revise important questions through live test sessions",
-  "Track document verification and merit lists for nursing recruitment",
-  "Stay updated on official UK board exam guidelines"
+  "40 days board exam strategy and topper time table",
+  "Most important questions for class 10 and 12 board exams",
+  "Pre-board paper pattern and blueprint analysis",
+  "Government job vacancy and document verification updates",
+  "Scholarship and tablet scheme application process"
  ],
- "insight": "Students iss hafte UK Board exam preparation, important questions, aur Uttarakhand govt job vacancies ki updates par sabse zyada dhyan de rahe hain.",
- "last_track": "2026-12-30",
+ "insight": "Students are actively searching for UK board exam preparation tips, important questions, and latest Uttarakhand government job vacancies.",
+ "last_track": "2026-12-31",
  "playlists": {
   "news": "PLT0aDa_2fKWI",
   "tips": "PLECovtjIqPM0",
