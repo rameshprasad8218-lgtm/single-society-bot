@@ -153,3 +153,6 @@
 {"kind": "poster", "url": "https://hnbgu.ac.in/index.php/admission-form", "headline": "HNBGU एडमिशन फॉर्म 2026-27 जारी", "t": "2026-12-31 08:09"}
 {"kind": "error", "url": "https://hnbgu.ac.in/index.php/admission-counseling", "err": "HTTPSConnectionPool(host='hnbgu.ac.in', port=443): Max retries exceeded with url: /index.php/admission-counseling (Caused by ConnectTimeoutError(<HTTPSConnection(host='hnbgu.ac.in', port=443) at 0x7fd766e84a90>, 'Connection to hnbgu.ac.in timed out. (connect timeout=60)'))", "t": "2026-12-31 08:16"}
 {"kind": "hourly", "headline": "University Form भरने के 5 नियम", "news": "tips", "video": true, "t": "2026-12-31 08:34"}
+{"kind": "poster", "url": "https://cdnbbsr.s3waas.gov.in/s32dbf21633f03afcf882eaf10e4b5caca/uploads/2026/12/20261231451553526.pdf", "headline": "Vocational Subjects Practical Assessment 2027 की Dates जारी", "t": "2026-12-31 08:41"}
+{"kind": "poster", "url": "https://hnbgu.ac.in/sites/default/files/2026-12/4972803_Activities-on-MyBharat-Portals1.pdf", "headline": "छात्रों के लिए ऑनलाइन प्रतियोगिताएं", "t": "2026-12-31 08:51"}
+{"kind": "hourly", "headline": "Result के बाद 5 जरूरी कदम", "news": "tips", "video": true, "t": "2026-12-31 09:02"}
