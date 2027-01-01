@@ -1,8 +1,8 @@
 {
  "search_i": 6,
  "kind_avg": {
-  "news": 80.6,
-  "tips": 102.7
+  "news": 71.7,
+  "tips": 62.2
  },
  "history": {
   "2026-12-29": {
@@ -25,28 +25,35 @@
    "yt_videos": 11,
    "tg_members": 2,
    "ig_followers": null
+  },
+  "2027-01-01": {
+   "yt_subs": 2,
+   "yt_views": 1098,
+   "yt_videos": 16,
+   "tg_members": 2,
+   "ig_followers": null
   }
  },
  "own": {
   "yt_subs": 2,
-  "yt_views": 911,
-  "yt_videos": 11,
+  "yt_views": 1098,
+  "yt_videos": 16,
   "top": [
    {
     "title": "CBSE Class 12 master timetable | CBSE Board #shorts",
-    "views": 329,
+    "views": 339,
     "likes": 2,
     "id": "P3uYU_43Kdg"
    },
    {
     "title": "Semester Exam के 5 असरदार Tips | Exam Tips #shorts",
-    "views": 303,
+    "views": 304,
     "likes": 2,
     "id": "C0ezeaO9-jE"
    },
    {
     "title": "UK Board 2027: Exam 22 फरवरी से शुरू! Date Sheet 📢 #shorts",
-    "views": 277,
+    "views": 289,
     "likes": 1,
     "id": "xiRH3udf_6g"
    }
@@ -59,19 +66,19 @@
    "name": "Target Victory ",
    "hits": 5,
    "subs": 21600,
-   "videos": 1033
+   "videos": 1034
   },
   "UCbsvtb6XHzuvGSgdJf8ttPQ": {
    "name": "Total Mathematics",
    "hits": 4,
    "subs": 11900,
-   "videos": 1172
+   "videos": 1173
   },
   "UCKpMufwNUhRUfokRIV2J8RQ": {
    "name": "Kamboz Sir",
    "hits": 3,
    "subs": 81400,
-   "videos": 3229
+   "videos": 3231
   },
   "UC9sNUMF-OACwsuACCW2O8Mg": {
    "name": "U.T.K. EDUCATION",
@@ -83,7 +90,7 @@
    "name": "RunWithPal",
    "hits": 2,
    "subs": 502,
-   "videos": 292
+   "videos": 293
   },
   "UCvcHEW-Z4DpDtNNhhGjvniA": {
    "name": "Tech In Gyan",
@@ -101,14 +108,14 @@
    "name": "Devbhoomi Darshan",
    "hits": 1,
    "subs": 239000,
-   "videos": 4024,
-   "miss": 1
+   "videos": 4025,
+   "miss": 2
   },
   "UC_xUAp52lBtm18ZM1dG-ECg": {
    "name": "UK 24 NEWS",
    "hits": 1,
    "subs": 206000,
-   "videos": 8656
+   "videos": 8658
   },
   "UC_Bk6AzuCOycjXl4ptsEY9w": {
    "name": "Ayush Academy",
@@ -118,11 +125,15 @@
   },
   "UCDw4NWtWRMhYB2TKVTV3i0A": {
    "name": "NCERT BOOKS CHANNEL",
-   "hits": 1
+   "hits": 1,
+   "subs": 83600,
+   "videos": 14530
   },
   "UCCX77u8RWUSPXygsk6NIWWw": {
    "name": "Sarkaari Hut",
-   "hits": 1
+   "hits": 1,
+   "subs": 82800,
+   "videos": 2266
   },
   "UCUoFq25Yq4o2ibbKj7gzQGg": {
    "name": "DoorstepTutor (NEET, JEE, IMO, NSO, NTSE...)",
@@ -132,93 +143,93 @@
  "last_discover": "2026-12-29",
  "hot": [
   {
-   "title": "उत्तराखंड स्वास्थ्य विभाग में नई भर्ती का विज्ञापन जारी, बहुत बहुत बधाई सभी को ",
-   "channel": "Ayush Academy",
-   "views": 4766,
-   "vph": 69.4,
-   "id": "3GQFYodklX8"
+   "title": "KVS Admission 2027-28 🔥 Schedule जारी | Class 1, Balvatika 1/2/3, Class 2-12 Admission | NO EXAM",
+   "channel": "Sarkaari Hut",
+   "views": 19032,
+   "vph": 429.5,
+   "id": "5TRO3Xro-WU"
+  },
+  {
+   "title": "उत्तराखंड भर्ती का नया रिजल्ट जारी खुशखबरी चयनित अभ्यर्थी देख लो अपना नाम सभी result",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 2445,
+   "vph": 214.3,
+   "id": "uyC4qAtlHdk"
+  },
+  {
+   "title": "31 दिसंबर उत्तराखंड समाचार |CM धामी का बड़ा ऐलान, AE के 198 पदों पर भर्ती,प्रवक्ता भर्ती रिजल्ट जारी",
+   "channel": "UK 24 NEWS",
+   "views": 3078,
+   "vph": 140.5,
+   "id": "9qxQaWRfXmU"
+  },
+  {
+   "title": "उत्तराखंड प्रवक्ता शिक्षक भर्ती नया result जारी cut off बहुत कम चौक आने वाला रिजल्ट lecturer result",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 1399,
+   "vph": 127.9,
+   "id": "s3R1f4Td_tM"
+  },
+  {
+   "title": "UKPSC 289 पदों पर बम्पर भर्ती Online आवेदन शुरू official Notification",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 4177,
+   "vph": 118.8,
+   "id": "SZN10dOAApg"
+  },
+  {
+   "title": "KVS Admission 2027-28 Starts 🔥 Class 1, Balvatika 1/2/3 | Age Limit | Lottery System & Document List",
+   "channel": "Sarkaari Hut",
+   "views": 3363,
+   "vph": 105.7,
+   "id": "aGL_n_SNSU4"
+  },
+  {
+   "title": "उत्तराखंड प्राथमिक शिक्षक नई भर्ती 700+ पदों पर बकलॉग सहित देख लो पूरी जानकारी",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 3332,
+   "vph": 95.5,
+   "id": "uLT8P8mpgkU"
+  },
+  {
+   "title": "UKPSC 808 पदों पर प्रवक्ता शिक्षक भर्ती official Notification",
+   "channel": "NCERT BOOKS CHANNEL",
+   "views": 705,
+   "vph": 64.6,
+   "id": "fI9JxzFIV5o"
   },
   {
    "title": "40 Days Board Exam Strategy UK Board | Class 10th & 12th (PCM, PCB, Arts) Topper Plan",
    "channel": "Target Victory ",
-   "views": 628,
-   "vph": 58.4,
+   "views": 1158,
+   "vph": 53.5,
    "id": "B9NjOlAo7Ww"
   },
   {
-   "title": "\"PCMB\" students can relate 😭|#relatable #pcmb #studentrelatable",
-   "channel": "RunWithPal",
-   "views": 8756,
-   "vph": 55.7,
-   "id": "YIdlR7cAs_s"
-  },
-  {
-   "title": "उत्तराखंड स्वास्थ्य विभाग Nursing Officer भर्ती की Documents Verification लिस्ट जारी ",
+   "title": "उत्तराखंड स्वास्थ्य विभाग में नई भर्ती का विज्ञापन जारी, बहुत बहुत बधाई सभी को ",
    "channel": "Ayush Academy",
-   "views": 7028,
-   "vph": 51.8,
-   "id": "lbK6CodAM-M"
-  },
-  {
-   "title": "🔥 MEGA LIVE TEST CHALLENGE 2027 🏆| Class 10 Science | Class 12 Physics & Political Science |",
-   "channel": "Kamboz Sir",
-   "views": 526,
-   "vph": 42.7,
-   "id": "5X3ZEw11JVc"
-  },
-  {
-   "title": "Class 12 Maths Most Important Question For Board Exam 2027 | Class 12 Maths",
-   "channel": "U.T.K. EDUCATION",
-   "views": 3842,
-   "vph": 35.5,
-   "id": "u-EEE66826Q"
-  },
-  {
-   "title": "Kumaun University Nainital | ₹10,000 Tablet सहायता योजना 2026-27 | आवेदन कैसे करें?",
-   "channel": "Tech In Gyan",
-   "views": 4515,
-   "vph": 33.5,
-   "id": "maA-_qmofM0"
-  },
-  {
-   "title": "28 दिसंबर उत्तराखंड समाचार | UKPSC लोअर PCS परीक्षा संपन्न | बारिश-बर्फबारी अलर्ट | बड़ी खबरें",
-   "channel": "UK 24 NEWS",
-   "views": 2011,
-   "vph": 29.8,
-   "id": "VAk4JtnrYQQ"
-  },
-  {
-   "title": "Uttarakhand Govt Job New Vacancy Latest Update ",
-   "channel": "Ayush Academy",
-   "views": 1289,
-   "vph": 29.3,
-   "id": "0aNI3XYtark"
-  },
-  {
-   "title": "UK Board Exam 2026-27 | Class 10 Science Board Exam Special 🔥 | Most Important Questions | Part 12 |",
-   "channel": "Kamboz Sir",
-   "views": 345,
-   "vph": 28.2,
-   "id": "dEpwFe3svJQ"
+   "views": 4931,
+   "vph": 53.2,
+   "id": "3GQFYodklX8"
   }
  ],
  "queries": [
-  "Uttarakhand health department recruitment notification",
-  "UK Board class 10 and 12 exam strategy",
-  "Uttarakhand nursing officer document verification list",
-  "Kumaun University tablet scheme application",
-  "UKPSC lower PCS exam update Uttarakhand",
-  "UK Board class 12 important questions"
+  "Uttarakhand KVS Admission 2027 schedule age limit",
+  "UKPSC latest recruitment notification 2027 online apply",
+  "Uttarakhand lecturer recruitment result cutoff",
+  "UK Board exam strategy Class 10 12 important questions",
+  "Uttarakhand primary teacher vacancy 700 posts",
+  "Kumaun University tablet scheme 2027 registration"
  ],
  "themes": [
-  "40 days board exam strategy and topper time table",
-  "Most important questions for class 10 and 12 board exams",
-  "Pre-board paper pattern and blueprint analysis",
-  "Government job vacancy and document verification updates",
-  "Scholarship and tablet scheme application process"
+  "KVS Admission age limit and lottery process",
+  "UKPSC notification and application dates",
+  "Lecturer recruitment result and cutoff analysis",
+  "UK Board 40-day preparation strategy",
+  "New government job vacancies in Uttarakhand"
  ],
- "insight": "Students are actively searching for UK board exam preparation tips, important questions, and latest Uttarakhand government job vacancies.",
- "last_track": "2026-12-31",
+ "insight": "Students are heavily searching for KVS admissions, UKPSC job notifications, and lecturer exam results this week.",
+ "last_track": "2027-01-01",
  "playlists": {
   "news": "PLT0aDa_2fKWI",
   "tips": "PLECovtjIqPM0",
