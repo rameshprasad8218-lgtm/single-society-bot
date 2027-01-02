@@ -199,3 +199,4 @@
 {"kind": "hourly", "headline": "उत्तराखंड जॉब्स के 5 जरूरी टिप्स", "news": "tips", "video": true, "t": "2027-01-01 17:10"}
 {"kind": "hourly", "headline": "जनवरी में स्कूल की छुट्टियां", "news": "news", "video": false, "t": "2027-01-02 02:08"}
 {"kind": "hourly", "headline": "Mark Sheet पढ़ने के 5 आसान तरीके", "news": "tips", "video": false, "t": "2027-01-02 03:11"}
+{"kind": "daily_tip", "slot": "am", "headline": "12वीं के बाद 5 बेहतरीन करियर विकल्प", "video": false, "t": "2027-01-02 03:29"}
